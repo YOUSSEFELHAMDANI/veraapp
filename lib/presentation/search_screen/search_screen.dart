@@ -6,6 +6,7 @@ import '../../core/user_interest_tracker.dart';
 import '../../providers/cart_provider.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/marketplace_app_bar.dart';
 import './widgets/ai_suggestions_widget.dart';
 import './widgets/search_filter_sheet_widget.dart';
 import './widgets/search_results_widget.dart';
@@ -171,81 +172,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      // Cart icon with badge
-                      GestureDetector(
+                      MarketplaceIconButton(
+                        icon: Icons.shopping_cart_outlined,
+                        badgeCount: cartCount,
+                        semanticLabel: l10n.t('cart'),
                         onTap: () =>
                             context.push(AppRoutes.cartAndCheckoutScreen),
-                        child: Stack(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryPinkLight,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Icon(
-                                Icons.shopping_cart_outlined,
-                                size: AppTheme.iconMd,
-                                color: AppTheme.primaryPinkDark,
-                              ),
-                            ),
-                            if (cartCount > 0)
-                              PositionedDirectional(
-                                top: 2,
-                                end: 2,
-                                child: Container(
-                                  width: 14,
-                                  height: 14,
-                                  decoration: const BoxDecoration(
-                                    color: AppTheme.primaryPinkDark,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      cartCount > 9 ? '9+' : '$cartCount',
-                                      style: GoogleFonts.cairo(
-                                        fontSize: 7,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
                       ),
-                      const SizedBox(width: 6),
-                      GestureDetector(
+                      const SizedBox(width: 8),
+                      MarketplaceIconButton(
+                        icon: Icons.tune_rounded,
+                        semanticLabel: l10n.t('filtersTitle'),
                         onTap: _openFilterSheet,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryPinkLight,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.tune_rounded,
-                            size: 18,
-                            color: AppTheme.primaryPinkDark,
-                          ),
-                        ),
                       ),
-                      const SizedBox(width: 6),
-                      GestureDetector(
+                      const SizedBox(width: 8),
+                      MarketplaceIconButton(
+                        icon: Icons.map_outlined,
                         onTap: _openMapView,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryPinkLight,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.map_outlined,
-                            size: 18,
-                            color: AppTheme.primaryPinkDark,
-                          ),
-                        ),
                       ),
                     ],
                   ),

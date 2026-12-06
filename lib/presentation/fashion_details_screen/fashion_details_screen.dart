@@ -8,6 +8,7 @@ import '../../core/price_format.dart';
 import '../../core/user_interest_tracker.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/custom_image_widget.dart';
+import '../../widgets/vera_expandable_description.dart';
 import '../../providers/cart_provider.dart';
 import '../../services/vera_api_service.dart';
 import '../../routes/app_routes.dart';
@@ -28,7 +29,6 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
   String _selectedColor = 'Black';
   int _quantity = 1;
   int _selectedImageIndex = 0;
-  bool _descriptionExpanded = false;
   late PageController _pageController;
   Map<String, dynamic>? _serverData;
 
@@ -672,53 +672,6 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
 
   // ─── DESCRIPTION ─────────────────────────────────────────────────────────────
 
-  /// Full description by default. Only very long text is collapsed, and then
-  /// only behind an explicit Read More / Read Less action.
-  static const int _descriptionPreviewLength = 1200;
-
-  Widget _buildDescriptionText() {
-    final l10n = AppLocalizations.of(context);
-    final text = ((_product['description'] as String?) ?? '').trim();
-    if (text.isEmpty) return const SizedBox.shrink();
-    final collapsible = text.length > _descriptionPreviewLength;
-    final collapsed = collapsible && !_descriptionExpanded;
-    final shown = collapsed
-        ? '${text.substring(0, _descriptionPreviewLength).trimRight()}…'
-        : text;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          shown,
-          style: GoogleFonts.cairo(
-            fontSize: 14,
-            height: 1.7,
-            color: AppTheme.charcoal,
-          ),
-        ),
-        if (collapsible)
-          TextButton(
-            onPressed: () =>
-                setState(() => _descriptionExpanded = !_descriptionExpanded),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(48, 40),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              alignment: AlignmentDirectional.centerStart,
-            ),
-            child: Text(
-              _descriptionExpanded ? l10n.t('showLess') : l10n.t('readMore'),
-              style: GoogleFonts.cairo(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryPinkDark,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   Widget _buildDescriptionSection() {
     final l10n = AppLocalizations.of(context);
     return Padding(
@@ -747,7 +700,9 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
               ],
             ),
             const SizedBox(height: 8),
-            _buildDescriptionText(),
+            VeraExpandableDescription(
+              text: (_product['description'] as String?) ?? '',
+            ),
             const SizedBox(height: 14),
 
             // Features grid
@@ -1191,32 +1146,6 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
       ),
       child: Row(
         children: [
-          // Wishlist
-          GestureDetector(
-            onTap: () => setState(() => _isWishlisted = !_isWishlisted),
-            child: Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: _isWishlisted
-                    ? AppTheme.primaryPinkLight
-                    : AppTheme.ivoryLight,
-                borderRadius: BorderRadius.circular(12.0),
-                border: Border.all(color: AppTheme.borderLight),
-              ),
-              child: Icon(
-                _isWishlisted
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
-                size: 20,
-                color: _isWishlisted
-                    ? AppTheme.primaryPinkDark
-                    : AppTheme.grayText,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-
           // Quantity selector
           Container(
             decoration: BoxDecoration(

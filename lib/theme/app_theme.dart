@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme_controller.dart';
+import 'vera_tokens.dart';
 
 class AppTheme {
   // ── Design Tokens (shared system-wide) ────────────────────────
@@ -47,26 +48,26 @@ class AppTheme {
   // ── Backgrounds ────────────────────────────────────────────────
   // Adaptive: return the dark value when the app is in dark mode.
   static const Color _backgroundLight = Color(0xFFFFF8F3);
-  static const Color backgroundDark = Color(0xFF1C1C1E);
+  static const Color backgroundDark = Color(0xFF121214);
   static const Color _surfaceLight = Color(0xFFFFFFFF);
-  static const Color surfaceDark = Color(0xFF2D2D2D);
+  static const Color surfaceDark = Color(0xFF1C1C20);
   static const Color _ivoryLight = Color(0xFFFAF6F0);
-  static const Color _ivoryDark = Color(0xFF2A2A2A);
+  static const Color _ivoryDark = Color(0xFF242428);
 
   // ── Text (adaptive) ────────────────────────────────────────────
   static const Color _charcoal = Color(0xFF2D2D2D);
-  static const Color _onDark = Color(0xFFE6E6E6);
+  static const Color _onDark = Color(0xFFF5F5F7);
   static const Color charcoalDark = Color(0xFF1C1C1E);
   static const Color _grayText = Color(0xFF777777);
-  static const Color _onDarkMuted = Color(0xFFAAAAAA);
+  static const Color _onDarkMuted = Color(0xFFB8B8C2);
   static const Color _grayLight = Color(0xFFBBBBBB);
   static const Color _grayLightDark = Color(0xFF666666);
 
   // ── Borders (adaptive) ─────────────────────────────────────────
   static const Color _borderLight = Color(0xFFE9E1D8);
-  static const Color _borderLightDark = Color(0xFF3A3A3A);
+  static const Color _borderLightDark = Color(0xFF36363D);
   static const Color _borderMedium = Color(0xFFDDD5CC);
-  static const Color _borderMediumDark = Color(0xFF444444);
+  static const Color _borderMediumDark = Color(0xFF45454D);
 
   static bool get _isDark => ThemeController.instance.isDark;
 
@@ -213,6 +214,7 @@ class AppTheme {
   // ── Light Theme ────────────────────────────────────────────────
   static ThemeData get lightTheme => ThemeData(
     useMaterial3: true,
+    extensions: const [VeraColors.light],
     // Smooth, native-feeling route transitions instead of the default slide.
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
@@ -411,6 +413,7 @@ class AppTheme {
   // ── Dark Theme ─────────────────────────────────────────────────
   static ThemeData get darkTheme => ThemeData(
     useMaterial3: true,
+    extensions: const [VeraColors.dark],
     // Smooth, native-feeling route transitions instead of the default slide.
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
@@ -612,6 +615,7 @@ class AppTheme {
   // ── Arabic Theme (Cairo font + RTL) ────────────────────────────
   static ThemeData get arabicTheme => ThemeData(
     useMaterial3: true,
+    extensions: const [VeraColors.light],
     // Smooth, native-feeling route transitions instead of the default slide.
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
