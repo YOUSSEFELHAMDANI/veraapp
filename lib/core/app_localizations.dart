@@ -129,6 +129,18 @@ class AppLocalizations {
   String get free => t('free');
   String get services => t('services');
   String currencyAed(String value) => t('currencyAed', args: {'value': value});
+
+  /// Localised "N things available" text with proper singular/plural forms.
+  /// [nounKey] is the plural template (e.g. `propertiesAvailable`); a
+  /// `<nounKey>One` template is used for a count of exactly 1 when it exists.
+  String availableCount(String nounKey, int count) {
+    final oneKey = '${nounKey}One';
+    if (count == 1) {
+      final one = t(oneKey, args: {'count': '1'});
+      if (one != oneKey) return one;
+    }
+    return t(nounKey, args: {'count': '$count'});
+  }
   String profilePhotoOf(String name) =>
       t('profilePhotoOf', args: {'name': name});
   String serviceImageLabel(String name) =>

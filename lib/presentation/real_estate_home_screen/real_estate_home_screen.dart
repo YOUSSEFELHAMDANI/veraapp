@@ -2,13 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/app_localizations.dart';
+import '../../services/vera_api_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_back_button.dart';
 import '../../routes/app_routes.dart';
-import '../category_screen/category_screen.dart';
 
-class RealEstateHomeScreen extends StatelessWidget {
+class RealEstateHomeScreen extends StatefulWidget {
   const RealEstateHomeScreen({super.key});
+
+  @override
+  State<RealEstateHomeScreen> createState() => _RealEstateHomeScreenState();
+}
+
+class _RealEstateHomeScreenState extends State<RealEstateHomeScreen> {
+  /// Null while loading; otherwise the number of published real-estate listings.
+  int? _propertyCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCount();
+  }
+
+  Future<void> _loadCount() async {
+    final items = await VeraApiService.instance.fetchServices(
+      category: 'real-estate',
+    );
+    if (mounted) setState(() => _propertyCount = items.length);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +129,13 @@ class RealEstateHomeScreen extends StatelessWidget {
     );
   }
 
+  String _heroSubtitle(AppLocalizations l10n) {
+    final count = _propertyCount;
+    if (count == null) return '';
+    if (count == 0) return l10n.t('noPropertiesFound');
+    return l10n.availableCount('propertiesAvailable', count);
+  }
+
   Widget _buildHeroCard(BuildContext context, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
@@ -153,7 +181,7 @@ class RealEstateHomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            l10n.t('propertiesAvailable'),
+            _heroSubtitle(l10n),
             style: GoogleFonts.cairo(
               fontSize: 13,
               color: Colors.white.withAlpha(200),

@@ -20,7 +20,15 @@ class TopTab {
   final String labelKey;
   final String filterField;
   final String filterValue;
-  const TopTab({required this.labelKey, required this.filterField, required this.filterValue});
+  /// Subcategory slugs that also belong to this tab (e.g. a "sales" sub-category
+  /// on a listing whose listing_type was not set by the backend).
+  final List<String> altSubSlugs;
+  const TopTab({
+    required this.labelKey,
+    required this.filterField,
+    required this.filterValue,
+    this.altSubSlugs = const [],
+  });
 }
 
 enum HeroMode { dark, gradient }
@@ -66,6 +74,12 @@ class CategoryConfig {
   final String detailRoute;
   final IconData Function(String label) iconFor;
   final List<TopTab>? topTabs;
+  /// Language-independent icons keyed by subcategory slug. Preferred over
+  /// keyword matching so each category keeps a distinct, meaningful icon.
+  final Map<String, IconData> slugIcons;
+  /// Subcategory slugs that are transaction types (sale/rent), not physical
+  /// categories. They are handled by [topTabs] and hidden from the grid.
+  final Set<String> transactionSlugs;
 
   const CategoryConfig({
     required this.slug,
@@ -104,6 +118,8 @@ class CategoryConfig {
     this.emptyIcon,
         this.emptySubtitle,
         this.topTabs,
+        this.slugIcons = const {},
+        this.transactionSlugs = const {},
   });
 
   static final CategoryConfig fashion = CategoryConfig(
@@ -159,6 +175,9 @@ class CategoryConfig {
     secondaryRoute: AppRoutes.myOrdersScreen,
     detailRoute: AppRoutes.fashionDetailsScreen,
     iconFor: _fashionIcon,
+    slugIcons: {
+      'watches-jewelry': Icons.diamond_outlined,
+    },
   );
 
   static final CategoryConfig realEstate = CategoryConfig(
@@ -214,6 +233,33 @@ class CategoryConfig {
     secondaryRoute: AppRoutes.myBookingsScreen,
     detailRoute: AppRoutes.realEstateDetailsScreen,
     iconFor: _realEstateIcon,
+    topTabs: [
+      TopTab(
+        labelKey: 'forSale',
+        filterField: 'listing_type',
+        filterValue: 'sale',
+        altSubSlugs: ['sales'],
+      ),
+      TopTab(
+        labelKey: 'forRent',
+        filterField: 'listing_type',
+        filterValue: 'rent',
+        altSubSlugs: ['rentals'],
+      ),
+    ],
+    transactionSlugs: {'sales', 'rentals'},
+    slugIcons: {
+      'apartments': Icons.apartment_rounded,
+      'villas': Icons.villa_rounded,
+      'offices': Icons.business_center_rounded,
+      'land': Icons.landscape_rounded,
+      'furnished-apartments': Icons.weekend_rounded,
+      'penthouses': Icons.roofing_rounded,
+      'studio-apartments': Icons.bed_rounded,
+      'chalets': Icons.beach_access_rounded,
+      'warehouse': Icons.warehouse_rounded,
+      'investment-properties': Icons.trending_up_rounded,
+    },
   );
 
   static final CategoryConfig clinics = CategoryConfig(
@@ -269,6 +315,20 @@ class CategoryConfig {
     secondaryRoute: AppRoutes.myAppointmentsScreen,
     detailRoute: AppRoutes.clinicDetailsScreen,
     iconFor: _clinicsIcon,
+    slugIcons: {
+      'dental': Icons.health_and_safety_rounded,
+      'eye-care': Icons.visibility_rounded,
+      'dermatology': Icons.face_retouching_natural_rounded,
+      'general-medicine': Icons.medical_services_rounded,
+      'physical-therapy': Icons.accessibility_new_rounded,
+      'pediatrics': Icons.child_care_rounded,
+      'ent': Icons.hearing_rounded,
+      'orthopedic': Icons.personal_injury_rounded,
+      'cardiology': Icons.favorite_rounded,
+      'psychiatry': Icons.psychology_rounded,
+      'laboratory': Icons.science_rounded,
+      'radiology': Icons.biotech_rounded,
+    },
   );
 
   static final CategoryConfig jobs = CategoryConfig(
@@ -380,15 +440,15 @@ class CategoryConfig {
 
   static final CategoryConfig training = CategoryConfig(
     slug: 'training',
-    title: 'Training & Courses',
+    title: 'trainingAndCourses',
     layout: CategoryLayout.row,
     subStyle: SubSectionStyle.grid,
     heroMode: HeroMode.gradient,
     showTopRatedFilter: false,
     heroImageKey: 'image',
-    heroTitle: 'Expand Your Skills',
+    heroTitle: 'expandYourSkills',
     heroSubtitle: _countSubtitle('coursesAvailable'),
-    heroCta: 'Browse Courses',
+    heroCta: 'browseCourses',
     heroCtaRoute: AppRoutes.trainingScreen,
     seeAllRoute: AppRoutes.trainingScreen,
     heroGradient: LinearGradient(
@@ -489,7 +549,7 @@ class CategoryConfig {
 
 String Function(int count, AppLocalizations l10n) _countSubtitle(
     String nounKey) {
-  return (count, l10n) => l10n.t(nounKey, args: {'count': '$count'});
+  return (count, l10n) => l10n.availableCount(nounKey, count);
 }
 
 class CategoryScreen extends ConsumerStatefulWidget {
@@ -518,6 +578,14 @@ class _Sub {
     required this.color,
     required this.bg,
   });
+
+  /// [label] holds the Arabic name from the API, [enLabel] the English one.
+  /// Arabic-script locales read [label]; every other locale reads [enLabel].
+  String displayLabel(AppLocalizations l10n) {
+    final arabicScript = l10n.localeCode == 'ar' || l10n.localeCode == 'ur';
+    if (arabicScript) return label;
+    return enLabel.isNotEmpty ? enLabel : label;
+  }
 }
 
 class _FilterOption {
@@ -575,12 +643,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         final apiSubs = result.subs;
         for (var i = 0; i < apiSubs.length; i++) {
           final sub = apiSubs[i];
+          if (_cfg.transactionSlugs.contains(sub.slug)) continue;
           subs.add(
             _Sub(
               slug: sub.slug,
               label: sub.name,
               enLabel: sub.enName,
-              icon: _cfg.iconFor(sub.name),
+              icon: _cfg.slugIcons[sub.slug] ??
+                  _cfg.iconFor(sub.enName.isNotEmpty ? sub.enName : sub.name),
               color: _cfg.subColors[i % _cfg.subColors.length],
               bg: _cfg.subBgs[i % _cfg.subBgs.length],
             ),
@@ -800,7 +870,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       if (_selectedTopTab >= 0 && _cfg.topTabs != null) {
         final tab = _cfg.topTabs![_selectedTopTab];
         final cardVal = (card[tab.filterField] ?? '').toString().toLowerCase();
-        if (!cardVal.contains(tab.filterValue.toLowerCase())) return false;
+        final cardSubSlug =
+            (card['subcategorySlug'] as String? ?? '').toLowerCase();
+        final matchesAltSub = tab.altSubSlugs.any(
+          (slug) => slug.toLowerCase() == cardSubSlug,
+        );
+        if (!cardVal.contains(tab.filterValue.toLowerCase()) && !matchesAltSub) {
+          return false;
+        }
       }
       if (_selectedSlug.isNotEmpty) {
         final selected = _subs.where((s) => s.slug == _selectedSlug);
@@ -837,12 +914,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     }).toList();
   }
 
-  List<String> _filters(AppLocalizations l10n) {
-    return <String>{
-      l10n.t(_cfg.allLabel),
-      if (_cfg.showTopRatedFilter) l10n.topRated,
-      for (final s in _subs) s.label,
-    }.toList();
+  String _heroSubtitleText(AppLocalizations l10n) {
+    if (_cards.isEmpty) return l10n.t(_cfg.emptyTitle);
+    return _cfg.heroSubtitle(_cards.length, l10n);
   }
 
   @override
@@ -953,6 +1027,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           ),
           Row(
             children: [
+              if (_cfg.slug == 'fashion') ...[
               GestureDetector(
                 onTap: () => context.push(AppRoutes.cartAndCheckoutScreen),
                 child: Stack(
@@ -997,6 +1072,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 ),
               ),
               const SizedBox(width: 8),
+              ],
               GestureDetector(
                 onTap: () => context.push(_cfg.secondaryRoute),
                 child: Container(
@@ -1153,7 +1229,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _cfg.heroSubtitle(_cards.length, l10n),
+                    _heroSubtitleText(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(
@@ -1235,7 +1311,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    _cfg.heroSubtitle(_cards.length, l10n),
+                    _heroSubtitleText(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(
@@ -1243,7 +1319,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                       color: Colors.white.withAlpha(220),
                     ),
                   ),
-                  if (_cfg.heroCta != null) ...[
+                  if (_cfg.heroCta != null && _cards.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     GestureDetector(
                       onTap: () => context.push(_cfg.heroCtaRoute),
@@ -1446,7 +1522,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isAll ? l10n.t(_cfg.allLabel) : sub!.label,
+                        isAll ? l10n.t(_cfg.allLabel) : sub!.displayLabel(l10n),
                         style: GoogleFonts.cairo(
                           fontSize: 10.sp,
                           fontWeight:
@@ -1469,8 +1545,16 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     );
   }
 
+  int _gridColumns(double width) {
+    if (width >= 600) return 6;
+    if (width >= 340) return 4;
+    return 3;
+  }
+
   Widget _buildSubcategoryGrid() {
     final l10n = AppLocalizations.of(context);
+    final columns = _gridColumns(MediaQuery.sizeOf(context).width);
+    final maxVisible = columns * 2;
     final entries = <_Sub>[
       _Sub(
         slug: '',
@@ -1482,15 +1566,21 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       ),
       ..._subs,
     ];
+    final overflow = entries.length > maxVisible;
+    final visible = overflow ? entries.take(maxVisible - 1).toList() : entries;
+    final hidden = overflow ? entries.skip(maxVisible - 1).toList() : <_Sub>[];
+    final hiddenSelected = hidden.any((e) => e.slug == _selectedSlug)
+        ? hidden.firstWhere((e) => e.slug == _selectedSlug)
+        : null;
+
     return Padding(
       padding: EdgeInsets.fromLTRB(4.w, 2.h, 4.w, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
+              Expanded(
                 child: Text(
                   l10n.t(_cfg.sectionTitle),
                   style: GoogleFonts.cairo(
@@ -1502,59 +1592,52 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              GestureDetector(
-                onTap: () => context.push(_cfg.seeAllRoute),
-                child: Text(
-                  l10n.seeAll,
-                  style: GoogleFonts.cairo(
-                    fontSize: 12.sp,
-                    color: AppTheme.primaryPinkDark,
-                    fontWeight: FontWeight.w600,
+              if (overflow)
+                GestureDetector(
+                  onTap: () => _openAllCategories(entries, columns),
+                  child: Text(
+                    l10n.seeAll,
+                    style: GoogleFonts.cairo(
+                      fontSize: 12.sp,
+                      color: AppTheme.primaryPinkDark,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 12),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              childAspectRatio: 0.9,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              childAspectRatio: 0.74,
+              crossAxisSpacing: 6,
+              mainAxisSpacing: 10,
             ),
-            itemCount: entries.length,
+            itemCount: visible.length + (overflow ? 1 : 0),
             itemBuilder: (context, index) {
-              final cat = entries[index];
-              return GestureDetector(
+              if (overflow && index == visible.length) {
+                return _categoryTile(
+                  label: hiddenSelected?.displayLabel(l10n) ?? l10n.seeAll,
+                  icon: hiddenSelected?.icon ?? Icons.apps_rounded,
+                  color: hiddenSelected?.color ?? AppTheme.primaryPinkDark,
+                  bg: hiddenSelected?.bg ?? AppTheme.primaryPinkLight,
+                  selected: hiddenSelected != null,
+                  onTap: () => _openAllCategories(entries, columns),
+                );
+              }
+              final cat = visible[index];
+              return _categoryTile(
+                label: cat.slug.isEmpty
+                    ? cat.label
+                    : cat.displayLabel(l10n),
+                icon: cat.icon,
+                color: cat.color,
+                bg: cat.bg,
+                selected: cat.slug == _selectedSlug,
                 onTap: () => setState(() => _selectedSlug = cat.slug),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: cat.bg,
-                        borderRadius: BorderRadius.circular(14.0),
-                      ),
-                      child: Icon(cat.icon, color: cat.color, size: 22),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      cat.label,
-                      style: GoogleFonts.cairo(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.charcoal,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                    ),
-                  ],
-                ),
               );
             },
           ),
@@ -1563,78 +1646,151 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     );
   }
 
-  Widget _buildFilterChips() {
-    final l10n = AppLocalizations.of(context);
-    final filters = _filters(l10n);
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 1.h),
-      child: SizedBox(
-        height: 48,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: 4.w),
-          itemCount: filters.length,
-          itemBuilder: (context, index) {
-            final filter = filters[index];
-            final isSelected = _isFilterSelected(filter, l10n);
-            return GestureDetector(
-              onTap: () => _selectFilter(filter, l10n),
-              child: Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected ? _cfg.accentColor : AppTheme.surfaceLight,
-                  borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-                  border: Border.all(
-                    color: isSelected
-                        ? _cfg.accentColor
-                        : AppTheme.borderLight,
-                  ),
-                ),
-                child: Text(
-                  filter,
-                  style: GoogleFonts.cairo(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : AppTheme.grayText,
-                  ),
+  Widget _categoryTile({
+    required String label,
+    required IconData icon,
+    required Color color,
+    required Color bg,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(14.0),
+                border: Border.all(
+                  color: selected ? color : Colors.transparent,
+                  width: 2,
                 ),
               ),
-            );
-          },
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: GoogleFonts.cairo(
+                fontSize: 11.sp,
+                height: 1.2,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? _cfg.accentColor : AppTheme.charcoal,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  bool _isFilterSelected(String filter, AppLocalizations l10n) {
-    if (filter == l10n.t(_cfg.allLabel)) {
-      return _selectedSlug.isEmpty && !_topRated && _groupSelection.isEmpty;
-    }
-    if (filter == l10n.topRated) return _topRated;
-    final sub = _subs.where((s) => s.label == filter);
-    return sub.isNotEmpty && sub.first.slug == _selectedSlug;
+  void _openAllCategories(List<_Sub> entries, int columns) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppTheme.surfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.t(_cfg.sectionTitle),
+                style: GoogleFonts.cairo(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.charcoal,
+                ),
+              ),
+              const SizedBox(height: 16),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  childAspectRatio: 0.74,
+                  crossAxisSpacing: 6,
+                  mainAxisSpacing: 14,
+                ),
+                itemCount: entries.length,
+                itemBuilder: (context, index) {
+                  final cat = entries[index];
+                  return _categoryTile(
+                    label: cat.slug.isEmpty
+                        ? cat.label
+                        : cat.displayLabel(l10n),
+                    icon: cat.icon,
+                    color: cat.color,
+                    bg: cat.bg,
+                    selected: cat.slug == _selectedSlug,
+                    onTap: () {
+                      setState(() => _selectedSlug = cat.slug);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
-  void _selectFilter(String filter, AppLocalizations l10n) {
-    setState(() {
-      if (filter == l10n.t(_cfg.allLabel)) {
-        _selectedSlug = '';
-        _topRated = false;
-        _groupSelection.clear();
-      } else if (filter == l10n.topRated) {
-        _topRated = true;
-      } else {
-        final sub = _subs.where((s) => s.label == filter);
-        if (sub.isNotEmpty) {
-          _selectedSlug = sub.first.slug;
-          _topRated = false;
-        }
-      }
-    });
+  /// Rating-style toggle only. Category selection lives in the icon grid, so
+  /// this row never repeats the same categories.
+  Widget _buildFilterChips() {
+    if (!_cfg.showTopRatedFilter) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(4.w, 0, 4.w, 1.h),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: GestureDetector(
+          onTap: () => setState(() => _topRated = !_topRated),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: _topRated ? _cfg.accentColor : AppTheme.surfaceLight,
+              borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+              border: Border.all(
+                color: _topRated ? _cfg.accentColor : AppTheme.borderLight,
+              ),
+            ),
+            child: Text(
+              l10n.topRated,
+              style: GoogleFonts.cairo(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: _topRated ? Colors.white : AppTheme.grayText,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildSectionFilters() {
