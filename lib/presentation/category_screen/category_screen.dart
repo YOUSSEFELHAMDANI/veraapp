@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_localizations.dart';
+import '../../core/category_labels.dart';
 import '../../core/user_interest_tracker.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/app_back_button.dart';
 import '../../widgets/custom_image_widget.dart';
+import '../../widgets/marketplace_app_bar.dart';
+import '../../widgets/skeleton_box.dart';
 import '../../routes/app_routes.dart';
 import '../../providers/cart_provider.dart';
 import '../../services/vera_api_service.dart';
@@ -664,8 +666,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             subs.add(
               _Sub(
                 slug: sub,
-                label: _labelFor(sub),
-                enLabel: _labelFor(sub),
+                label: CategoryLabels.arabicFor(sub),
+                enLabel: CategoryLabels.englishFor(sub),
                 icon: _cfg.iconFor(sub),
                 color: _cfg.subColors[subs.length % _cfg.subColors.length],
                 bg: _cfg.subBgs[subs.length % _cfg.subBgs.length],
@@ -687,13 +689,6 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         _error = _cfg.errorText;
       });
     }
-  }
-
-  String _labelFor(String slug) {
-    return slug
-        .split('-')
-        .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
-        .join(' ');
   }
 
   static String _norm(String s) =>
@@ -931,7 +926,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       backgroundColor: AppTheme.backgroundLight,
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MarketplaceLoadingSkeleton()
             : _error != null
                 ? _buildError()
                 : CustomScrollView(
@@ -943,9 +938,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                         SliverToBoxAdapter(child: _buildTopTabs()),
                       if (_subs.isNotEmpty)
                         SliverToBoxAdapter(child: _buildSubcategories()),
-                      if (_cfg.layout != CategoryLayout.job)
-                        SliverToBoxAdapter(child: _buildFilterChips()),
-                      SliverToBoxAdapter(child: _buildSectionFilters()),
+                      SliverToBoxAdapter(child: _buildActiveFilters()),
                       SliverToBoxAdapter(child: _buildResults()),
                       const SliverToBoxAdapter(child: SizedBox(height: 100)),
                     ],
@@ -1007,153 +1000,35 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   Widget _buildHeader() {
     final l10n = AppLocalizations.of(context);
     final cartCount = ref.watch(cartCountProvider);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(4.w, 2.h, 4.w, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const AppBackButton(),
-          Expanded(
-            child: Text(
-              l10n.t(_cfg.title),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: GoogleFonts.cairo(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.charcoal,
-              ),
-            ),
+    return MarketplaceAppBar(
+      title: l10n.t(_cfg.title),
+      actions: [
+        if (_cfg.slug == 'fashion')
+          MarketplaceIconButton(
+            icon: Icons.shopping_cart_outlined,
+            badgeCount: cartCount,
+            semanticLabel: l10n.t('cart'),
+            onTap: () => context.push(AppRoutes.cartAndCheckoutScreen),
           ),
-          Row(
-            children: [
-              if (_cfg.slug == 'fashion') ...[
-              GestureDetector(
-                onTap: () => context.push(AppRoutes.cartAndCheckoutScreen),
-                child: Stack(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceLight,
-                        borderRadius: BorderRadius.circular(12.0),
-                        border: Border.all(color: AppTheme.borderLight),
-                      ),
-                      child: Icon(
-                        Icons.shopping_cart_outlined,
-                        size: 22,
-                        color: AppTheme.charcoal,
-                      ),
-                    ),
-                    if (cartCount > 0)
-                      PositionedDirectional(
-                        top: 2,
-                        end: 2,
-                        child: Container(
-                          width: 16,
-                          height: 16,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.primaryPinkDark,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Text(
-                              cartCount > 9 ? '9+' : '$cartCount',
-                              style: GoogleFonts.cairo(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              ],
-              GestureDetector(
-                onTap: () => context.push(_cfg.secondaryRoute),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surfaceLight,
-                    borderRadius: BorderRadius.circular(12.0),
-                    border: Border.all(color: AppTheme.borderLight),
-                  ),
-                  child: Icon(
-                    _cfg.secondaryIcon,
-                    size: 22,
-                    color: AppTheme.charcoal,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        MarketplaceIconButton(
+          icon: _cfg.secondaryIcon,
+          onTap: () => context.push(_cfg.secondaryRoute),
+        ),
+      ],
     );
   }
 
   Widget _buildSearchBar() {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceLight,
-          borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: AppTheme.borderLight),
-        ),
-        child: Row(
-          children: [
-            const SizedBox(width: 12),
-            Icon(
-              Icons.search_rounded,
-              color: AppTheme.grayText,
-              size: 20,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                onChanged: (_) => setState(() {}),
-                style: GoogleFonts.cairo(
-                  fontSize: 13.sp,
-                  color: AppTheme.charcoal,
-                ),
-                decoration: InputDecoration(
-                  hintText: l10n.t(_cfg.searchHint),
-                  hintStyle: GoogleFonts.cairo(
-                    fontSize: 13.sp,
-                    color: AppTheme.grayText,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                  isDense: true,
-                ),
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.all(6),
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: _cfg.accentBg,
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              child: Icon(
-                Icons.tune_rounded,
-                size: 16,
-                color: _cfg.accentColor,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return MarketplaceSearchBar(
+      controller: _searchController,
+      hint: l10n.t(_cfg.searchHint),
+      accentColor: _cfg.accentColor,
+      accentBg: _cfg.accentBg,
+      activeFilterCount: _activeFilterCount,
+      filterLabel: l10n.t('filtersTitle'),
+      onChanged: (_) => setState(() {}),
+      onFilterTap: _openFilterSheet,
     );
   }
 
@@ -1169,7 +1044,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Container(
-        height: 16.h,
+        height: 14.h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.0),
           gradient: _cfg.heroGradient,
@@ -1189,7 +1064,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   child: CustomImageWidget(
                     imageUrl: heroImage,
                     width: 40.w,
-                    height: 16.h,
+                    height: 14.h,
                     fit: BoxFit.cover,
                     semanticLabel:
                         l10n.heroImageLabel(l10n.t(_cfg.title)),
@@ -1253,7 +1128,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Container(
-        height: 16.h,
+        height: 14.h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.0),
           gradient: _cfg.heroGradient,
@@ -1272,7 +1147,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   child: CustomImageWidget(
                     imageUrl: heroImage,
                     width: 35.w,
-                    height: 16.h,
+                    height: 14.h,
                     fit: BoxFit.cover,
                     semanticLabel:
                         l10n.heroImageLabel(l10n.t(_cfg.title)),
@@ -1758,133 +1633,245 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     );
   }
 
-  /// Rating-style toggle only. Category selection lives in the icon grid, so
-  /// this row never repeats the same categories.
-  Widget _buildFilterChips() {
-    if (!_cfg.showTopRatedFilter) return const SizedBox.shrink();
+  int get _activeFilterCount => _groupSelection.length + (_topRated ? 1 : 0);
+
+  void _resetSecondaryFilters() {
+    _groupSelection.clear();
+    _topRated = false;
+  }
+
+  /// Secondary filters (rating, location, brand, beds, job type, top rated)
+  /// live here instead of an inline chip strip. Changes apply live, and the
+  /// button shows the resulting count.
+  Future<void> _openFilterSheet() {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(4.w, 0, 4.w, 1.h),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: GestureDetector(
-          onTap: () => setState(() => _topRated = !_topRated),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: _topRated ? _cfg.accentColor : AppTheme.surfaceLight,
-              borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-              border: Border.all(
-                color: _topRated ? _cfg.accentColor : AppTheme.borderLight,
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppTheme.surfaceLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          void change(VoidCallback apply) {
+            setState(apply);
+            setSheetState(() {});
+          }
+
+          final groups = _sectionGroups;
+          final resultCount = _filteredCards.length;
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.t('filtersTitle'),
+                          style: GoogleFonts.cairo(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.charcoal,
+                          ),
+                        ),
+                      ),
+                      if (_activeFilterCount > 0)
+                        TextButton(
+                          onPressed: () => change(_resetSecondaryFilters),
+                          child: Text(
+                            l10n.t('clearFilters'),
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w700,
+                              color: _cfg.accentColor,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (_cfg.showTopRatedFilter)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeThumbColor: _cfg.accentColor,
+                      title: Text(
+                        l10n.topRated,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.charcoal,
+                        ),
+                      ),
+                      value: _topRated,
+                      onChanged: (v) => change(() => _topRated = v),
+                    ),
+                  for (final group in groups)
+                    if (group.options.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.t(group.titleKey),
+                        style: GoogleFonts.cairo(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.charcoal,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final option in group.options)
+                            _filterOptionChip(
+                              label: option.label,
+                              selected:
+                                  _groupSelection[group.id] == option.value,
+                              onTap: () => change(() {
+                                if (_groupSelection[group.id] == option.value) {
+                                  _groupSelection.remove(group.id);
+                                } else {
+                                  _groupSelection[group.id] = option.value;
+                                }
+                              }),
+                            ),
+                        ],
+                      ),
+                    ],
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _cfg.accentColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      child: Text(
+                        l10n.t('showResults', args: {'count': '$resultCount'}),
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Text(
-              l10n.topRated,
-              style: GoogleFonts.cairo(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: _topRated ? Colors.white : AppTheme.grayText,
-              ),
-            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _filterOptionChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? _cfg.accentColor : AppTheme.surfaceLight,
+          borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+          border: Border.all(
+            color: selected ? _cfg.accentColor : AppTheme.borderLight,
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontSize: 12.sp,
+            height: 1.25,
+            fontWeight: FontWeight.w600,
+            color: selected ? Colors.white : AppTheme.grayText,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSectionFilters() {
-    final groups = _sectionGroups;
-    if (groups.isEmpty) return const SizedBox.shrink();
+  /// Removable summary of the active secondary filters, so users can see and
+  /// undo them without reopening the sheet.
+  Widget _buildActiveFilters() {
+    if (_activeFilterCount == 0) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final hasActive = _groupSelection.isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(4.w, 0, 4.w, 1.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          for (final group in groups) ...[
-            if (group.options.isNotEmpty) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.t(group.titleKey),
-                    style: GoogleFonts.cairo(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.grayText,
-                    ),
-                  ),
-                  if (hasActive)
-                    GestureDetector(
-                      onTap: () => setState(_groupSelection.clear),
-                      child: Text(
-                        l10n.t('clearFilters'),
-                        style: GoogleFonts.cairo(
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w600,
-                          color: _cfg.accentColor,
-                        ),
-                      ),
-                    ),
-                ],
+          if (_topRated)
+            _activeFilterChip(
+              l10n.topRated,
+              () => setState(() => _topRated = false),
+            ),
+          for (final group in _sectionGroups)
+            if (_groupSelection[group.id] != null)
+              _activeFilterChip(
+                _labelForOption(group, _groupSelection[group.id]!),
+                () => setState(() => _groupSelection.remove(group.id)),
               ),
-              const SizedBox(height: 6),
-              SizedBox(
-                height: 48,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: 4.w),
-                  itemCount: group.options.length,
-                  itemBuilder: (context, i) {
-                    final option = group.options[i];
-                    final isSelected =
-                        _groupSelection[group.id] == option.value;
-                    return GestureDetector(
-                      onTap: () => setState(() {
-                        if (isSelected) {
-                          _groupSelection.remove(group.id);
-                        } else {
-                          _groupSelection[group.id] = option.value;
-                        }
-                      }),
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? _cfg.accentColor
-                              : AppTheme.surfaceLight,
-                          borderRadius:
-                              BorderRadius.circular(AppTheme.radiusPill),
-                          border: Border.all(
-                            color: isSelected
-                                ? _cfg.accentColor
-                                : AppTheme.borderLight,
-                          ),
-                        ),
-                        child: Text(
-                          option.label,
-                          style: GoogleFonts.cairo(
-                            fontSize: 12.sp,
-                            height: 1.25,
-                            fontWeight: FontWeight.w600,
-                            color:
-                                isSelected ? Colors.white : AppTheme.grayText,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+          GestureDetector(
+            onTap: () => setState(_resetSecondaryFilters),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Text(
+                l10n.t('clearFilters'),
+                style: GoogleFonts.cairo(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                  color: _cfg.accentColor,
                 ),
               ),
-              const SizedBox(height: 14),
-            ],
-          ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _labelForOption(_FilterGroup group, String value) {
+    for (final option in group.options) {
+      if (option.value == value) return option.label;
+    }
+    return value;
+  }
+
+  Widget _activeFilterChip(String label, VoidCallback onRemove) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: _cfg.accentBg,
+        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.cairo(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+              color: _cfg.accentColor,
+            ),
+          ),
+          const SizedBox(width: 4),
+          GestureDetector(
+            onTap: onRemove,
+            child: Icon(Icons.close_rounded, size: 16, color: _cfg.accentColor),
+          ),
         ],
       ),
     );

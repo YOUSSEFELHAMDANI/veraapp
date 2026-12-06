@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/app_localizations.dart';
 import '../../services/vera_api_service.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/app_back_button.dart';
+import '../../widgets/marketplace_app_bar.dart';
 import '../../routes/app_routes.dart';
 
 class RealEstateHomeScreen extends StatefulWidget {
@@ -108,25 +108,7 @@ class _RealEstateHomeScreenState extends State<RealEstateHomeScreen> {
   }
 
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          const AppBackButton(),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.t('realEstate'),
-              style: GoogleFonts.cairo(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).textTheme.titleLarge?.color,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    return MarketplaceAppBar(title: l10n.t('realEstate'));
   }
 
   String _heroSubtitle(AppLocalizations l10n) {

@@ -408,6 +408,8 @@ const Map<String, String> stringsUr = {
   'trainingAndCourses': 'تربیت اور کورسز',
   'expandYourSkills': 'اپنی مہارتیں بڑھائیں',
   'browseCourses': 'کورسز دیکھیں',
+  'filtersTitle': 'فلٹرز',
+  'showResults': '{count} نتائج دکھائیں',
   'servicesAvailable': '{count} خدمات دستیاب',
   'jobsAvailableToday': 'آج {count} نوکریاں دستیاب',
   'facilitiesClassesAvailable': '{count} سہولیات اور کلاسیں دستیاب',

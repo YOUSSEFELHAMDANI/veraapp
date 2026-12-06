@@ -470,6 +470,8 @@ const Map<String, String> stringsEn = {
   'trainingAndCourses': 'Training & Courses',
   'expandYourSkills': 'Expand Your Skills',
   'browseCourses': 'Browse Courses',
+  'filtersTitle': 'Filters',
+  'showResults': 'Show {count} results',
   'servicesAvailable': '{count} services available',
   'jobsAvailableToday': '{count} jobs available today',
   'facilitiesClassesAvailable': '{count} facilities & classes available',

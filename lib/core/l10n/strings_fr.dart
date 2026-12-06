@@ -408,6 +408,8 @@ const Map<String, String> stringsFr = {
   'trainingAndCourses': 'Formations & cours',
   'expandYourSkills': 'Développez vos compétences',
   'browseCourses': 'Parcourir les cours',
+  'filtersTitle': 'Filtres',
+  'showResults': 'Afficher {count} résultats',
   'servicesAvailable': '{count} services disponibles',
   'jobsAvailableToday': '{count} emplois disponibles aujourd\'hui',
   'facilitiesClassesAvailable': '{count} installations et cours disponibles',

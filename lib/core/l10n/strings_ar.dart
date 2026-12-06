@@ -470,6 +470,8 @@ const Map<String, String> stringsAr = {
   'trainingAndCourses': 'التدريب والدورات',
   'expandYourSkills': 'طوّر مهاراتك',
   'browseCourses': 'تصفح الدورات',
+  'filtersTitle': 'الفلاتر',
+  'showResults': 'عرض {count} نتيجة',
   'servicesAvailable': '{count} خدمات متوفرة',
   'jobsAvailableToday': '{count} وظائف متوفرة اليوم',
   'facilitiesClassesAvailable': '{count} مرافق وفصول متوفرة',

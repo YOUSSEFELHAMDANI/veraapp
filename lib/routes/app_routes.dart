@@ -11,7 +11,6 @@ import '../presentation/offers_screen/offers_screen.dart';
 import '../presentation/cart_and_checkout_screen/cart_and_checkout_screen.dart';
 import '../presentation/profile_screen/profile_screen.dart';
 import '../presentation/category_screen/category_screen.dart';
-import '../presentation/fashion_screen/fashion_screen.dart';
 import '../presentation/booking_screen/booking_screen.dart';
 import '../presentation/notifications_screen/notifications_screen.dart';
 import '../presentation/wishlist_screen/wishlist_screen.dart';
@@ -382,7 +381,7 @@ final GoRouter _appRouter = GoRouter(
       path: AppRoutes.fashionScreen,
       pageBuilder: (context, state) => CustomTransitionPage(
         key: state.pageKey,
-        child: const FashionScreen(),
+        child: CategoryScreen(config: CategoryConfig.fashion),
         transitionDuration: const Duration(milliseconds: 280),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return SlideTransition(
