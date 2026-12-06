@@ -48,7 +48,9 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
         if (e is String && e.isNotEmpty) images.add(e);
       }
     }
-    return images;
+    // De-duplicate while preserving order (the API often repeats the main
+    // image as the first gallery entry).
+    return images.toSet().toList();
   }
 
   final List<Map<String, dynamic>> _features = [];
@@ -139,6 +141,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
 
   Widget _buildGallerySection() {
     final l10n = AppLocalizations.of(context);
+    final images = _galleryImages;
     return SizedBox(
       height: 38.h,
       child: Stack(
@@ -146,15 +149,16 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
           // Main image pager
           PageView.builder(
             controller: _pageController,
-            itemCount: _galleryImages.length,
+            itemCount: images.isEmpty ? 1 : images.length,
             onPageChanged: (i) => setState(() => _selectedImageIndex = i),
             itemBuilder: (context, index) => CustomImageWidget(
-              imageUrl: _galleryImages[index],
+              imageUrl: images.isEmpty ? null : images[index],
               width: double.infinity,
               height: 38.h,
               fit: BoxFit.cover,
-              semanticLabel:
-                  l10n.t('productImageCount', args: {'current': '${index + 1}', 'total': '${_galleryImages.length}'}),
+              semanticLabel: images.isEmpty
+                  ? l10n.t('productImageCount', args: {'current': '0', 'total': '0'})
+                  : l10n.t('productImageCount', args: {'current': '${index + 1}', 'total': '${images.length}'}),
             ),
           ),
 
@@ -194,114 +198,96 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
             ),
           ),
 
-          // Discount badge
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 60,
-            left: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryPinkDark,
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-              child: Text(
-                (_product['badge'] as String?) ?? '',
-                style: GoogleFonts.cairo(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
+          // Discount badge — only when the product actually carries one.
+          if (((_product['badge'] as String?) ?? '').trim().isNotEmpty)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 60,
+              left: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryPinkDark,
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: Text(
+                  (_product['badge'] as String?) ?? '',
+                  style: GoogleFonts.cairo(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
-          ),
 
-          // Image counter
-          Positioned(
-            bottom: 56,
-            right: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withAlpha(140),
-                borderRadius: BorderRadius.circular(12.0),
-              ),
-              child: Text(
-                '${_selectedImageIndex + 1}/${_galleryImages.length}',
-                style: GoogleFonts.cairo(
-                  fontSize: 10.sp,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
+          // Image counter — pointless for a single image.
+          if (images.length > 1)
+            Positioned(
+              bottom: 56,
+              right: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withAlpha(140),
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                child: Text(
+                  '${_selectedImageIndex + 1}/${images.length}',
+                  style: GoogleFonts.cairo(
+                    fontSize: 10.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
 
           // Thumbnails row
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              height: 52,
-              color: Colors.white.withAlpha(230),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _galleryImages.length,
-                      itemBuilder: (context, index) {
-                        final isSelected = _selectedImageIndex == index;
-                        return GestureDetector(
-                          onTap: () => _onThumbnailTap(index),
-                          child: Container(
+          if (images.length > 1)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 52,
+                color: Colors.white.withAlpha(230),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: images.length,
+                  itemBuilder: (context, index) {
+                    final isSelected = _selectedImageIndex == index;
+                    return GestureDetector(
+                      onTap: () => _onThumbnailTap(index),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        margin: const EdgeInsets.only(right: 6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8.0),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppTheme.primaryPinkDark
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6.0),
+                          child: CustomImageWidget(
+                            imageUrl: images[index],
                             width: 40,
                             height: 40,
-                            margin: const EdgeInsets.only(right: 6),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8.0),
-                              border: Border.all(
-                                color: isSelected
-                                    ? AppTheme.primaryPinkDark
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6.0),
-                              child: CustomImageWidget(
-                                imageUrl: _galleryImages[index],
-                                width: 40,
-                                height: 40,
-                                fit: BoxFit.cover,
-                                semanticLabel: l10n.t('thumbnailNumber', args: {'number': '${index + 1}'}),
-                              ),
-                            ),
+                            fit: BoxFit.cover,
+                            semanticLabel: l10n.t('thumbnailNumber', args: {'number': '${index + 1}'}),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                  // Video icon placeholder
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppTheme.backgroundLight,
-                      borderRadius: BorderRadius.circular(8.0),
-                      border: Border.all(color: AppTheme.borderLight),
-                    ),
-                    child: const Icon(
-                      Icons.play_circle_outline_rounded,
-                      size: 22,
-                      color: AppTheme.primaryPinkDark,
-                    ),
-                  ),
-                ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
