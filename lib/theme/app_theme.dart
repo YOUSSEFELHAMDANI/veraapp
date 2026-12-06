@@ -12,7 +12,7 @@ class AppTheme {
   // ── Design Tokens (shared system-wide) ────────────────────────
   // Radii
   static const double radiusInput = 12;
-  static const double radiusCard = 16;
+  static const double radiusCard = 20;
   static const double radiusSheet = 24;
   static const double radiusPill = 100;
   static const double radiusControl = 8;
@@ -33,43 +33,44 @@ class AppTheme {
   static const double titlePageSize = 20;
   static const double titleSectionSize = 18;
   static const double titleResultSize = 16;
-  static const FontWeight titlePageWeight = FontWeight.w800;
-  static const FontWeight titleSectionWeight = FontWeight.w700;
+  static const FontWeight titlePageWeight = FontWeight.w500;
+  static const FontWeight titleSectionWeight = FontWeight.w600;
 
   // ── Brand Colors ──────────────────────────────────────────────
-  static const Color primaryPink = Color(0xFFEFA9B8);
-  static const Color primaryPinkLight = Color(0xFFF6D9E4);
-  static const Color primaryPinkDark = Color(0xFFD898AA);
-  static const Color goldAccent = Color(0xFFC8A96A);
-  static const Color goldLight = Color(0xFFE8D5A3);
+  static const Color primaryPink = Color(0xFFC7A15C);
+  static const Color primaryPinkLight = Color(0xFFF5EBDC);
+  static const Color primaryPinkDark = Color(0xFFA9813F);
+  static const Color goldAccent = Color(0xFFB98F47);
+  static const Color goldLight = Color(0xFFEAD9B7);
 
   // ── Backgrounds ────────────────────────────────────────────────
   // Adaptive: return the dark value when the app is in dark mode.
-  static const Color _backgroundLight = Color(0xFFFFF8F3);
+  static const Color _backgroundLight = Color(0xFFFBF7F2);
   static const Color backgroundDark = Color(0xFF1C1C1E);
   static const Color _surfaceLight = Color(0xFFFFFFFF);
-  static const Color surfaceDark = Color(0xFF2D2D2D);
-  static const Color _ivoryLight = Color(0xFFFAF6F0);
+  static const Color surfaceDark = Color(0xFF3A3229);
+  static const Color _ivoryLight = Color(0xFFF7F1E9);
   static const Color _ivoryDark = Color(0xFF2A2A2A);
 
   // ── Text (adaptive) ────────────────────────────────────────────
-  static const Color _charcoal = Color(0xFF2D2D2D);
+  static const Color _charcoal = Color(0xFF3A3229);
   static const Color _onDark = Color(0xFFE6E6E6);
   static const Color charcoalDark = Color(0xFF1C1C1E);
-  static const Color _grayText = Color(0xFF777777);
+  static const Color _grayText = Color(0xFF8C8276);
   static const Color _onDarkMuted = Color(0xFFAAAAAA);
   static const Color _grayLight = Color(0xFFBBBBBB);
   static const Color _grayLightDark = Color(0xFF666666);
 
   // ── Borders (adaptive) ─────────────────────────────────────────
-  static const Color _borderLight = Color(0xFFE9E1D8);
+  static const Color _borderLight = Color(0xFFEDE4D8);
   static const Color _borderLightDark = Color(0xFF3A3A3A);
-  static const Color _borderMedium = Color(0xFFDDD5CC);
+  static const Color _borderMedium = Color(0xFFE2D6C6);
   static const Color _borderMediumDark = Color(0xFF444444);
 
   static bool get _isDark => ThemeController.instance.isDark;
 
-  static Color get backgroundLight => _isDark ? backgroundDark : _backgroundLight;
+  static Color get backgroundLight =>
+      _isDark ? backgroundDark : _backgroundLight;
   static Color get surfaceLight => _isDark ? surfaceDark : _surfaceLight;
   static Color get ivoryLight => _isDark ? _ivoryDark : _ivoryLight;
   static Color get charcoal => _isDark ? _onDark : _charcoal;
@@ -79,17 +80,17 @@ class AppTheme {
   static Color get borderMedium => _isDark ? _borderMediumDark : _borderMedium;
 
   // ── Tinted surfaces (adaptive pastels) ─────────────────────────
-  static const Color _tintPink = Color(0xFFF6D9E4);
+  static const Color _tintPink = Color(0xFFF5EBDC);
   static const Color _tintPinkDark = Color(0xFF3A2C33);
   static const Color _tintPinkLight = Color(0xFFFDE8F7);
   static const Color _tintPinkLightDark = Color(0xFF3D2F3A);
-  static const Color _tintPeach = Color(0xFFF7E8D6);
+  static const Color _tintPeach = Color(0xFFF2E6D5);
   static const Color _tintPeachDark = Color(0xFF383229);
   static const Color _tintPeachLight = Color(0xFFFFEDE6);
   static const Color _tintPeachLightDark = Color(0xFF3A2D28);
   static const Color _tintLavender = Color(0xFFF3EEFF);
   static const Color _tintLavenderDark = Color(0xFF2F2B3A);
-  static const Color _tintCream = Color(0xFFFFF8F3);
+  static const Color _tintCream = Color(0xFFFBF7F2);
   static const Color _tintCreamDark = Color(0xFF2F2C29);
   static const Color _tintCreamWarm = Color(0xFFFFF8EC);
   static const Color _tintCreamWarmDark = Color(0xFF302C27);
@@ -133,49 +134,60 @@ class AppTheme {
   static const Color _tintGymDark = Color(0xFF3A2E26);
 
   static Color get tintPink => _isDark ? _tintPinkDark : _tintPink;
-  static Color get tintPinkLight => _isDark ? _tintPinkLightDark : _tintPinkLight;
+  static Color get tintPinkLight =>
+      _isDark ? _tintPinkLightDark : _tintPinkLight;
   static Color get tintPeach => _isDark ? _tintPeachDark : _tintPeach;
-  static Color get tintPeachLight => _isDark ? _tintPeachLightDark : _tintPeachLight;
+  static Color get tintPeachLight =>
+      _isDark ? _tintPeachLightDark : _tintPeachLight;
   static Color get tintLavender => _isDark ? _tintLavenderDark : _tintLavender;
   static Color get tintCream => _isDark ? _tintCreamDark : _tintCream;
-  static Color get tintCreamWarm => _isDark ? _tintCreamWarmDark : _tintCreamWarm;
-  static Color get tintCreamSoft => _isDark ? _tintCreamSoftDark : _tintCreamSoft;
-  static Color get tintOrangeLight => _isDark ? _tintOrangeLightDark : _tintOrangeLight;
-  static Color get tintOrangeMist => _isDark ? _tintOrangeMistDark : _tintOrangeMist;
+  static Color get tintCreamWarm =>
+      _isDark ? _tintCreamWarmDark : _tintCreamWarm;
+  static Color get tintCreamSoft =>
+      _isDark ? _tintCreamSoftDark : _tintCreamSoft;
+  static Color get tintOrangeLight =>
+      _isDark ? _tintOrangeLightDark : _tintOrangeLight;
+  static Color get tintOrangeMist =>
+      _isDark ? _tintOrangeMistDark : _tintOrangeMist;
   static Color get tintYellow => _isDark ? _tintYellowDark : _tintYellow;
   static Color get tintLemon => _isDark ? _tintLemonDark : _tintLemon;
-  static Color get tintLemonWarm => _isDark ? _tintLemonWarmDark : _tintLemonWarm;
+  static Color get tintLemonWarm =>
+      _isDark ? _tintLemonWarmDark : _tintLemonWarm;
   static Color get tintPinkMist => _isDark ? _tintPinkMistDark : _tintPinkMist;
-  static Color get tintVioletMist => _isDark ? _tintVioletMistDark : _tintVioletMist;
-  static Color get tintGreenMist => _isDark ? _tintGreenMistDark : _tintGreenMist;
-  static Color get tintPurpleLight => _isDark ? _tintPurpleLightDark : _tintPurpleLight;
+  static Color get tintVioletMist =>
+      _isDark ? _tintVioletMistDark : _tintVioletMist;
+  static Color get tintGreenMist =>
+      _isDark ? _tintGreenMistDark : _tintGreenMist;
+  static Color get tintPurpleLight =>
+      _isDark ? _tintPurpleLightDark : _tintPurpleLight;
   static Color get tintRose => _isDark ? _tintRoseDark : _tintRose;
   static Color get tintAmber => _isDark ? _tintAmberDark : _tintAmber;
-  static Color get tintAmberLight => _isDark ? _tintAmberLightDark : _tintAmberLight;
+  static Color get tintAmberLight =>
+      _isDark ? _tintAmberLightDark : _tintAmberLight;
   static Color get tintRed => _isDark ? _tintRedDark : _tintRed;
   static Color get tintBlush => _isDark ? _tintBlushDark : _tintBlush;
-  static Color get tintGreen => _isDark ? _tintGreenDark : Color(0xFFDDF6E3);
-  static Color get tintBlue => _isDark ? _tintBlueDark : Color(0xFFDDEAFE);
+  static Color get tintGreen => _isDark ? _tintGreenDark : Color(0xFFEAF0E3);
+  static Color get tintBlue => _isDark ? _tintBlueDark : Color(0xFFE6EFEA);
   static Color get tintBlueSoft => _isDark ? _tintBlueSoftDark : _tintBlueSoft;
   static Color get tintNeutral => _isDark ? _tintNeutralDark : _tintNeutral;
-  static Color get tintSalon => _isDark ? _tintSalonDark : Color(0xFFE9DDF7);
-  static Color get tintGym => _isDark ? _tintGymDark : Color(0xFFFFE3D1);
+  static Color get tintSalon => _isDark ? _tintSalonDark : Color(0xFFF1E8F0);
+  static Color get tintGym => _isDark ? _tintGymDark : Color(0xFFF4E9DA);
 
   // ── Category Colors ────────────────────────────────────────────
-  static const Color realEstate = Color(0xFFD898AA);
-  static const Color fashion = Color(0xFFEFA9B8);
-  static const Color clinics = Color(0xFFE787C9);
-  static const Color gym = Color(0xFF8FD9F7);
-  static const Color jobs = Color(0xFFC9D9FF);
-  static const Color salons = Color(0xFFDCCFE8);
+  static const Color realEstate = Color(0xFFC5A887);
+  static const Color fashion = Color(0xFFC7A15C);
+  static const Color clinics = Color(0xFFA9BDB6);
+  static const Color gym = Color(0xFFBCC6A8);
+  static const Color jobs = Color(0xFFB6BFCE);
+  static const Color salons = Color(0xFFC7B4C0);
 
   // ── Category Background Colors (adaptive) ──────────────────────
-  static Color get fashionBg => _isDark ? _tintPinkDark : Color(0xFFF6D9E4);
-  static Color get realEstateBg => _isDark ? _tintPeachDark : Color(0xFFF7E8D6);
-  static Color get clinicsBg => _isDark ? _tintBlueDark : Color(0xFFDDEAFE);
-  static Color get salonsBg => _isDark ? _tintSalonDark : Color(0xFFE9DDF7);
-  static Color get jobsBg => _isDark ? _tintGreenDark : Color(0xFFDDF6E3);
-  static Color get gymBg => _isDark ? _tintGymDark : Color(0xFFFFE3D1);
+  static Color get fashionBg => _isDark ? _tintPinkDark : Color(0xFFF5EBDC);
+  static Color get realEstateBg => _isDark ? _tintPeachDark : Color(0xFFF2E6D5);
+  static Color get clinicsBg => _isDark ? _tintBlueDark : Color(0xFFE6EFEA);
+  static Color get salonsBg => _isDark ? _tintSalonDark : Color(0xFFF1E8F0);
+  static Color get jobsBg => _isDark ? _tintGreenDark : Color(0xFFEAF0E3);
+  static Color get gymBg => _isDark ? _tintGymDark : Color(0xFFF4E9DA);
 
   // ── Status Colors ──────────────────────────────────────────────
   static const Color success = Color(0xFF34C759);
@@ -187,19 +199,19 @@ class AppTheme {
   static const LinearGradient splashGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFF7DDE4), Color(0xFFFFF6EC), Color(0xFFE9C99A)],
+    colors: [Color(0xFFF5E9D8), Color(0xFFFFFBF5), Color(0xFFEAD9BE)],
   );
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFEFA9B8), Color(0xFFC8A96A)],
+    colors: [Color(0xFFD8B876), Color(0xFFB08A45)],
   );
 
   static const LinearGradient aiGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFF5D8E4), Color(0xFF8FD9F7)],
+    colors: [Color(0xFFF6E7D5), Color(0xFFF2E4CF)],
   );
 
   // ── Light Theme ────────────────────────────────────────────────
@@ -228,51 +240,51 @@ class AppTheme {
     textTheme: GoogleFonts.cairoTextTheme().copyWith(
       displayLarge: GoogleFonts.cairo(
         fontSize: 32,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       displayMedium: GoogleFonts.cairo(
         fontSize: 28,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       headlineLarge: GoogleFonts.cairo(
         fontSize: 24,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       headlineMedium: GoogleFonts.cairo(
         fontSize: 20,
         fontWeight: FontWeight.w600,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       headlineSmall: GoogleFonts.cairo(
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       titleLarge: GoogleFonts.cairo(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       titleMedium: GoogleFonts.cairo(
         fontSize: 15,
         fontWeight: FontWeight.w600,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       titleSmall: GoogleFonts.cairo(
         fontSize: 14,
         fontWeight: FontWeight.w500,
         color: charcoal,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
       bodyLarge: GoogleFonts.cairo(
         fontSize: 16,
@@ -314,7 +326,7 @@ class AppTheme {
       scrolledUnderElevation: 0,
       titleTextStyle: GoogleFonts.cairo(
         fontSize: 18,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
       ),
       iconTheme: IconThemeData(color: charcoal, size: 24),
@@ -382,11 +394,7 @@ class AppTheme {
       backgroundColor: Colors.transparent,
       elevation: 0,
     ),
-    dividerTheme: DividerThemeData(
-      color: borderLight,
-      thickness: 1,
-      space: 0,
-    ),
+    dividerTheme: DividerThemeData(color: borderLight, thickness: 1, space: 0),
     iconTheme: IconThemeData(color: charcoal, size: 24),
   );
 
@@ -396,8 +404,8 @@ class AppTheme {
     colorScheme: const ColorScheme.dark(
       primary: primaryPink,
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFF6B3040),
-      onPrimaryContainer: Color(0xFFF6D9E4),
+      primaryContainer: Color(0xFF6B5327),
+      onPrimaryContainer: Color(0xFFF5EBDC),
       secondary: goldAccent,
       onSecondary: Colors.white,
       secondaryContainer: Color(0xFF5A4420),
@@ -415,19 +423,19 @@ class AppTheme {
     textTheme: GoogleFonts.cairoTextTheme().copyWith(
       displayLarge: GoogleFonts.cairo(
         fontSize: 32,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: _onDark,
         letterSpacing: 0,
       ),
       displayMedium: GoogleFonts.cairo(
         fontSize: 28,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: _onDark,
         letterSpacing: 0,
       ),
       headlineLarge: GoogleFonts.cairo(
         fontSize: 24,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: _onDark,
         letterSpacing: 0,
       ),
@@ -501,7 +509,7 @@ class AppTheme {
       scrolledUnderElevation: 0,
       titleTextStyle: GoogleFonts.cairo(
         fontSize: 18,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: _onDark,
       ),
       iconTheme: IconThemeData(color: _onDark, size: 24),
@@ -559,7 +567,7 @@ class AppTheme {
     ),
     chipTheme: ChipThemeData(
       backgroundColor: _ivoryDark,
-      selectedColor: Color(0xFF6B3040),
+      selectedColor: Color(0xFF6B5327),
       labelStyle: GoogleFonts.cairo(
         fontSize: 13,
         fontWeight: FontWeight.w500,
@@ -607,19 +615,19 @@ class AppTheme {
     textTheme: GoogleFonts.cairoTextTheme().copyWith(
       displayLarge: GoogleFonts.cairo(
         fontSize: 32,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
         letterSpacing: 0,
       ),
       displayMedium: GoogleFonts.cairo(
         fontSize: 28,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
         letterSpacing: 0,
       ),
       headlineLarge: GoogleFonts.cairo(
         fontSize: 24,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
         letterSpacing: 0,
       ),
@@ -693,7 +701,7 @@ class AppTheme {
       scrolledUnderElevation: 0,
       titleTextStyle: GoogleFonts.cairo(
         fontSize: 18,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: charcoal,
       ),
       iconTheme: IconThemeData(color: charcoal, size: 24),
@@ -761,11 +769,7 @@ class AppTheme {
       backgroundColor: Colors.transparent,
       elevation: 0,
     ),
-    dividerTheme: DividerThemeData(
-      color: borderLight,
-      thickness: 1,
-      space: 0,
-    ),
+    dividerTheme: DividerThemeData(color: borderLight, thickness: 1, space: 0),
     iconTheme: IconThemeData(color: charcoal, size: 24),
   );
 }

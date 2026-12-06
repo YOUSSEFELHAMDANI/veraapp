@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../routes/app_routes.dart';
 import '../../services/vera_api_service.dart';
 import '../../widgets/custom_image_widget.dart';
+import '../../widgets/vera_brand.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/user_provider.dart';
 import './widgets/home_banner_widget.dart';
@@ -52,7 +53,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _loadUnreadCount() async {
     try {
-      final count = await VeraApiService.instance.fetchUnreadNotificationCount();
+      final count = await VeraApiService.instance
+          .fetchUnreadNotificationCount();
       if (mounted) setState(() => _unreadCount = count);
     } catch (_) {}
   }
@@ -142,176 +144,186 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
       decoration: const BoxDecoration(gradient: AppTheme.splashGradient),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Avatar + greeting
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(26),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+          const VeraBrand(size: 26),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              // Avatar + greeting
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(26),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: ClipOval(
-              child: avatarUrl.isNotEmpty
-                  ? CustomImageWidget(
-                      imageUrl: avatarUrl,
-                      width: 44,
-                      height: 44,
-                      fit: BoxFit.cover,
-                      semanticLabel: l10n.profilePhotoOf(userName),
-                    )
-                  : Container(
-                      width: 44,
-                      height: 44,
-                      color: Colors.white.withAlpha(204),
-                      child: const Icon(
-                        Icons.person_rounded,
-                        size: 24,
-                        color: AppTheme.primaryPinkDark,
+                child: ClipOval(
+                  child: avatarUrl.isNotEmpty
+                      ? CustomImageWidget(
+                          imageUrl: avatarUrl,
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
+                          semanticLabel: l10n.profilePhotoOf(userName),
+                        )
+                      : Container(
+                          width: 44,
+                          height: 44,
+                          color: Colors.white.withAlpha(204),
+                          child: const Icon(
+                            Icons.person_rounded,
+                            size: 24,
+                            color: AppTheme.primaryPinkDark,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.welcomeBack,
+                      style: GoogleFonts.cairo(
+                        fontSize: 12,
+                        color: AppTheme.charcoal.withAlpha(179),
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.welcomeBack,
-                  style: GoogleFonts.cairo(
-                    fontSize: 12,
-                    color: AppTheme.charcoal.withAlpha(179),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                Text(
-                  userName.isNotEmpty ? userName : l10n.toVera,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.cairo(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.charcoal,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Cart icon with badge
-          GestureDetector(
-            onTap: () => context.push(AppRoutes.cartAndCheckoutScreen),
-            child: Stack(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(230),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(20),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                    Text(
+                      userName.isNotEmpty ? userName : l10n.toVera,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.charcoal,
                       ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 22,
-                    color: AppTheme.charcoal,
-                  ),
+                    ),
+                  ],
                 ),
-                if (cartCount > 0)
-                  PositionedDirectional(
-                    top: 4,
-                    end: 4,
-                    child: Container(
-                      width: 18,
-                      height: 18,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.primaryPinkDark,
+              ),
+              // Cart icon with badge
+              GestureDetector(
+                onTap: () => context.push(AppRoutes.cartAndCheckoutScreen),
+                child: Stack(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(230),
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(20),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      child: Center(
-                        child: Text(
-                          cartCount > 9 ? '9+' : '$cartCount',
-                          style: GoogleFonts.cairo(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                      child: Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 22,
+                        color: AppTheme.charcoal,
+                      ),
+                    ),
+                    if (cartCount > 0)
+                      PositionedDirectional(
+                        top: 4,
+                        end: 4,
+                        child: Container(
+                          width: 18,
+                          height: 18,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.primaryPinkDark,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              cartCount > 9 ? '9+' : '$cartCount',
+                              style: GoogleFonts.cairo(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Notification bell
-          GestureDetector(
-            onTap: () async {
-              await context.push(AppRoutes.notificationsScreen);
-              _loadUnreadCount();
-            },
-            child: Stack(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withAlpha(230),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(20),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.notifications_outlined,
-                    size: 22,
-                    color: AppTheme.charcoal,
-                  ),
+                  ],
                 ),
-                if (_unreadCount > 0)
-                  PositionedDirectional(
-                    top: 8,
-                    end: 8,
-                    child: Container(
-                      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: const BoxDecoration(
-                        color: AppTheme.error,
+              ),
+              const SizedBox(width: 8),
+              // Notification bell
+              GestureDetector(
+                onTap: () async {
+                  await context.push(AppRoutes.notificationsScreen);
+                  _loadUnreadCount();
+                },
+                child: Stack(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(230),
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(20),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      child: Center(
-                        child: Text(
-                          _unreadCount > 99 ? '99+' : '$_unreadCount',
-                          style: GoogleFonts.cairo(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                            height: 1,
+                      child: Icon(
+                        Icons.notifications_outlined,
+                        size: 22,
+                        color: AppTheme.charcoal,
+                      ),
+                    ),
+                    if (_unreadCount > 0)
+                      PositionedDirectional(
+                        top: 8,
+                        end: 8,
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: 18,
+                            minHeight: 18,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: const BoxDecoration(
+                            color: AppTheme.error,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              _unreadCount > 99 ? '99+' : '$_unreadCount',
+                              style: GoogleFonts.cairo(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                height: 1,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),

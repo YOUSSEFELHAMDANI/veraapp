@@ -25,8 +25,8 @@ class HomeSearchBarWidget extends StatelessWidget {
         height: AppTheme.searchBarHeight,
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(AppTheme.radiusInput),
-          border: Border.all(color: AppTheme.borderLight, width: 1.5),
+          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+          border: Border.all(color: AppTheme.borderMedium, width: 1),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withAlpha(10),
@@ -38,11 +38,7 @@ class HomeSearchBarWidget extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 14),
-            Icon(
-              Icons.search_rounded,
-              size: 20,
-              color: AppTheme.grayText,
-            ),
+            Icon(Icons.search_rounded, size: 20, color: AppTheme.grayText),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -53,6 +49,9 @@ class HomeSearchBarWidget extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
+            Icon(Icons.tune_rounded, size: 20, color: AppTheme.goldAccent),
+            const SizedBox(width: 14),
           ],
         ),
       ),

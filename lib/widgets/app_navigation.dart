@@ -28,7 +28,11 @@ class AppNavigation extends StatefulWidget {
   final StatefulNavigationShell? navigationShell;
   final int initialVisualIndex;
 
-  const AppNavigation({this.navigationShell, this.initialVisualIndex = 0, super.key});
+  const AppNavigation({
+    this.navigationShell,
+    this.initialVisualIndex = 0,
+    super.key,
+  });
 
   @override
   State<AppNavigation> createState() => _AppNavigationState();
@@ -93,7 +97,8 @@ class _AppNavigationState extends State<AppNavigation> {
       // Stub tabs — navigate to specific screens
       if (!mounted) return;
       if (tab.label == 'Favorites') {
-        if (widget.navigationShell == null && _selectedVisualIndex == visualIndex) {
+        if (widget.navigationShell == null &&
+            _selectedVisualIndex == visualIndex) {
           return;
         }
         context.push('/favorites-screen');
@@ -143,26 +148,20 @@ class _AppNavigationState extends State<AppNavigation> {
 
     // V2 Floating Pill — detached, NOT in bottomNavigationBar slot
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPadding + 8),
+      padding: EdgeInsets.fromLTRB(10, 0, 10, bottomPadding + 6),
       child: Container(
-        height: 64,
+        height: 72,
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(32),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withAlpha(31),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-              spreadRadius: 0,
-            ),
-            BoxShadow(
-              color: AppTheme.primaryPink.withAlpha(20),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
+              color: AppTheme.charcoal.withAlpha(20),
+              blurRadius: 22,
+              offset: const Offset(0, 6),
             ),
           ],
-          border: Border.all(color: AppTheme.borderLight, width: 1),
+          border: Border.all(color: AppTheme.borderLight, width: 0.5),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -183,10 +182,11 @@ class _AppNavigationState extends State<AppNavigation> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: isActive
-                        ? AppTheme.primaryPinkLight
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(24),
+                    color: i == 2
+                        ? AppTheme.goldAccent
+                        : (isActive ? AppTheme.tintCream : Colors.transparent),
+                    shape: i == 2 ? BoxShape.circle : BoxShape.rectangle,
+                    borderRadius: i == 2 ? null : BorderRadius.circular(24),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -195,12 +195,16 @@ class _AppNavigationState extends State<AppNavigation> {
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
                         child: Icon(
-                          isActive ? tab.activeIcon : tab.icon,
+                          i == 2
+                              ? Icons.add_rounded
+                              : (isActive ? tab.activeIcon : tab.icon),
                           key: ValueKey('${tab.label}_$isActive'),
-                          size: 22,
-                          color: isActive
-                              ? AppTheme.primaryPinkDark
-                              : AppTheme.grayText,
+                          size: i == 2 ? 26 : 22,
+                          color: i == 2
+                              ? Colors.white
+                              : (isActive
+                                    ? AppTheme.goldAccent
+                                    : AppTheme.grayText),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -209,13 +213,15 @@ class _AppNavigationState extends State<AppNavigation> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: isActive
                               ? FontWeight.w600
                               : FontWeight.w400,
-                          color: isActive
-                              ? AppTheme.primaryPinkDark
-                              : AppTheme.grayText,
+                          color: i == 2
+                              ? Colors.transparent
+                              : (isActive
+                                    ? AppTheme.goldAccent
+                                    : AppTheme.grayText),
                         ),
                       ),
                     ],
