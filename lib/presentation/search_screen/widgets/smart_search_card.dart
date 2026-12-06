@@ -93,7 +93,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceLight.withAlpha(200),
+                  color: AppTheme.lightSurfaceTile,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -112,7 +112,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
                       style: GoogleFonts.cairo(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.charcoal,
+                        color: AppTheme.onLightSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -120,7 +120,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
                       l10n.smartSearchSubtitle,
                       style: GoogleFonts.cairo(
                         fontSize: 11.5,
-                        color: AppTheme.grayText,
+                        color: AppTheme.onLightSurfaceMuted,
                         height: 1.4,
                       ),
                     ),
@@ -135,7 +135,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
               Expanded(
                 child: _actionButton(
                   icon: Icons.mic_rounded,
-                  label: l10n.searchWithVoice,
+                  label: l10n.t('voiceSearch'),
                   onTap: _openVoiceSearch,
                 ),
               ),
@@ -143,7 +143,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
               Expanded(
                 child: _actionButton(
                   icon: Icons.camera_alt_outlined,
-                  label: l10n.searchWithImage,
+                  label: l10n.t('imageSearch'),
                   isLoading: _isPicking,
                   onTap: _openImageSearch,
                 ),
@@ -166,7 +166,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceLight,
+          color: AppTheme.lightSurfaceTile,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppTheme.primaryPink.withAlpha(50)),
         ),
@@ -188,11 +188,11 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
             Flexible(
               child: Text(
                 label,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: GoogleFonts.cairo(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.charcoal,
+                  color: AppTheme.onLightSurface,
                 ),
               ),
             ),

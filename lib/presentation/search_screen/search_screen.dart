@@ -159,11 +159,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             : context.go(AppRoutes.homeScreen),
                       ),
                       const SizedBox(width: 10),
-                      Flexible(
+                      Expanded(
                         child: Text(
                           l10n.t('discover'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
                           style: GoogleFonts.cairo(
                             fontSize: AppTheme.titlePageSize,
                             fontWeight: AppTheme.titlePageWeight,
@@ -171,7 +170,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                         ),
                       ),
-                      const Spacer(),
                       const SizedBox(width: 6),
                       // Cart icon with badge
                       GestureDetector(

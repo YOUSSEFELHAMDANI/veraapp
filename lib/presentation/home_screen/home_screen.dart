@@ -212,7 +212,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   l10n.welcomeBack,
                   style: GoogleFonts.cairo(
                     fontSize: 12,
-                    color: AppTheme.charcoal.withAlpha(179),
+                    color: AppTheme.onLightSurfaceMuted,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -223,7 +223,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.charcoal,
+                    color: AppTheme.onLightSurface,
                   ),
                 ),
               ],
@@ -251,7 +251,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Icon(
                     Icons.shopping_cart_outlined,
                     size: 22,
-                    color: AppTheme.charcoal,
+                    color: AppTheme.onLightSurface,
                   ),
                 ),
                 if (cartCount > 0)
@@ -306,7 +306,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Icon(
                     Icons.notifications_outlined,
                     size: 22,
-                    color: AppTheme.charcoal,
+                    color: AppTheme.onLightSurface,
                   ),
                 ),
                 if (_unreadCount > 0)
@@ -384,14 +384,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.charcoal,
+                      color: AppTheme.onLightSurface,
                     ),
                   ),
                   Text(
                     l10n.aiAssistantSubtitle,
                     style: GoogleFonts.cairo(
                       fontSize: 12,
-                      color: AppTheme.charcoal.withAlpha(166),
+                      color: AppTheme.onLightSurfaceMuted,
                     ),
                   ),
                 ],

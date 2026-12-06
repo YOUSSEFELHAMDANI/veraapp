@@ -314,7 +314,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
             ),
           ],
         ),
-        child: Icon(icon, size: 18, color: iconColor ?? AppTheme.charcoal),
+        child: Icon(icon, size: 18, color: iconColor ?? AppTheme.onLightSurface),
       ),
     );
   }
@@ -672,6 +672,53 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
 
   // ─── DESCRIPTION ─────────────────────────────────────────────────────────────
 
+  /// Full description by default. Only very long text is collapsed, and then
+  /// only behind an explicit Read More / Read Less action.
+  static const int _descriptionPreviewLength = 1200;
+
+  Widget _buildDescriptionText() {
+    final l10n = AppLocalizations.of(context);
+    final text = ((_product['description'] as String?) ?? '').trim();
+    if (text.isEmpty) return const SizedBox.shrink();
+    final collapsible = text.length > _descriptionPreviewLength;
+    final collapsed = collapsible && !_descriptionExpanded;
+    final shown = collapsed
+        ? '${text.substring(0, _descriptionPreviewLength).trimRight()}…'
+        : text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          shown,
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            height: 1.7,
+            color: AppTheme.charcoal,
+          ),
+        ),
+        if (collapsible)
+          TextButton(
+            onPressed: () =>
+                setState(() => _descriptionExpanded = !_descriptionExpanded),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(48, 40),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              alignment: AlignmentDirectional.centerStart,
+            ),
+            child: Text(
+              _descriptionExpanded ? l10n.t('showLess') : l10n.t('readMore'),
+              style: GoogleFonts.cairo(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.primaryPinkDark,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _buildDescriptionSection() {
     final l10n = AppLocalizations.of(context);
     return Padding(
@@ -697,32 +744,10 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
                     color: AppTheme.charcoal,
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => setState(
-                    () => _descriptionExpanded = !_descriptionExpanded,
-                  ),
-                  child: Icon(
-                    _descriptionExpanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                    color: AppTheme.grayText,
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              (_product['description'] as String?) ?? '',
-              maxLines: _descriptionExpanded ? null : 3,
-              overflow: _descriptionExpanded
-                  ? TextOverflow.visible
-                  : TextOverflow.ellipsis,
-              style: GoogleFonts.cairo(
-                fontSize: 12.sp,
-                color: AppTheme.grayText,
-                height: 1.6,
-              ),
-            ),
+            _buildDescriptionText(),
             const SizedBox(height: 14),
 
             // Features grid
@@ -1195,8 +1220,9 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
           // Quantity selector
           Container(
             decoration: BoxDecoration(
-              color: AppTheme.primaryPinkLight,
+              color: AppTheme.surfaceLight,
               borderRadius: BorderRadius.circular(12.0),
+              border: Border.all(color: AppTheme.borderMedium),
             ),
             child: Row(
               children: [
@@ -1206,11 +1232,11 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
                   },
                   icon: const Icon(
                     Icons.remove_rounded,
-                    size: 16,
+                    size: 18,
                     color: AppTheme.primaryPinkDark,
                   ),
-                  padding: const EdgeInsets.all(8),
-                  constraints: const BoxConstraints(),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1227,11 +1253,11 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
                   onPressed: () => setState(() => _quantity++),
                   icon: const Icon(
                     Icons.add_rounded,
-                    size: 16,
+                    size: 18,
                     color: AppTheme.primaryPinkDark,
                   ),
-                  padding: const EdgeInsets.all(8),
-                  constraints: const BoxConstraints(),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                 ),
               ],
             ),

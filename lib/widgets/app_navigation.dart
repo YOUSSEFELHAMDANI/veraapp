@@ -203,7 +203,7 @@ class _AppNavigationState extends State<AppNavigation> {
                             key: ValueKey('${tab.label}_$isActive'),
                             size: 22,
                             color: isActive
-                                ? AppTheme.primaryPinkDark
+                                ? AppTheme.onLightSurface
                                 : AppTheme.grayText,
                           ),
                         ),
@@ -218,7 +218,7 @@ class _AppNavigationState extends State<AppNavigation> {
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: isActive
-                              ? AppTheme.primaryPinkDark
+                              ? AppTheme.onLightSurface
                               : AppTheme.grayText,
                         ),
                         child: Text(

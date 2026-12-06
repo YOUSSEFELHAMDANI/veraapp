@@ -239,6 +239,12 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Text follows the banner's own background, never the theme, so it stays
+    // readable in both Light and Dark Mode.
+    final onBanner =
+        ThemeData.estimateBrightnessForColor(banner.bgColor) == Brightness.dark
+            ? Colors.white
+            : AppTheme.onLightSurface;
     return GestureDetector(
       onTap: () => context.push(_routeForBanner()),
       child: Container(
@@ -269,7 +275,7 @@ class _BannerCard extends StatelessWidget {
                       style: GoogleFonts.cairo(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: onBanner,
                         height: 1.25,
                       ),
                       maxLines: 2,
@@ -279,7 +285,7 @@ class _BannerCard extends StatelessWidget {
                       banner.subtitle,
                       style: GoogleFonts.cairo(
                         fontSize: 12,
-                        color: Colors.white.withAlpha(217),
+                        color: onBanner.withAlpha(230),
                         height: 1.3,
                       ),
                       maxLines: 2,
@@ -291,7 +297,7 @@ class _BannerCard extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.charcoal,
+                        color: AppTheme.lightSurfaceTile,
                         borderRadius: BorderRadius.circular(100),
                         boxShadow: [
                           BoxShadow(
@@ -306,7 +312,7 @@ class _BannerCard extends StatelessWidget {
                         style: GoogleFonts.cairo(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppTheme.onLightSurface,
                           letterSpacing: 0.2,
                         ),
                       ),

@@ -203,6 +203,13 @@ class AppTheme {
     colors: [Color(0xFFF5D8E4), Color(0xFF8FD9F7)],
   );
 
+  // ── Fixed foregrounds for always-light surfaces ────────────────
+  // Gradients and white tiles stay light in Dark Mode, so content placed on
+  // them must not follow the theme's text colors (which turn light in Dark).
+  static const Color onLightSurface = Color(0xFF202024);
+  static const Color onLightSurfaceMuted = Color(0xFF4A4A54);
+  static const Color lightSurfaceTile = Color(0xFFFFFFFF);
+
   // ── Light Theme ────────────────────────────────────────────────
   static ThemeData get lightTheme => ThemeData(
     useMaterial3: true,
