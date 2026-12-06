@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_export.dart';
 import '../../core/app_localizations.dart';
+import '../../core/price_format.dart';
 import '../../providers/cart_provider.dart';
 import '../../routes/app_routes.dart';
 import '../../services/vera_api_service.dart';
@@ -287,11 +288,19 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with AuthGuard 
     );
   }
 
+  /// Formats any incoming price payload for display, e.g. "299 AED".
+  String _priceText(dynamic raw) {
+    final l10n = AppLocalizations.of(context);
+    final amount = PriceFormat.parse(raw);
+    if (amount == null || amount <= 0) return l10n.priceOnRequest;
+    return l10n.currencyAed(PriceFormat.amount(amount, withCode: false));
+  }
+
   Widget _buildWishlistCard(Map<String, dynamic> item) {
     final l10n = AppLocalizations.of(context);
     final inStock = item['inStock'] as bool? ?? true;
     final hasDiscount =
-        (item['originalPrice'] as num) != (item['price'] as num);
+        PriceFormat.hasDiscount(item['price'], item['originalPrice']);
 
     return Container(
       decoration: BoxDecoration(
@@ -443,7 +452,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with AuthGuard 
                     ),
                     const Spacer(),
                     Text(
-                      '${item['price']} AED',
+                      _priceText(item['price']),
                       style: GoogleFonts.cairo(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -454,7 +463,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> with AuthGuard 
                 ),
                 if (hasDiscount)
                   Text(
-                    '${item['originalPrice']} AED',
+                    _priceText(item['originalPrice']),
                     style: GoogleFonts.cairo(
                       fontSize: 10,
                       color: AppTheme.grayText,

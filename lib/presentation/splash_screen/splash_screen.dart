@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
-import '../../widgets/vera_brand.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/app_localizations.dart';
 import '../../core/auth_session.dart';
@@ -34,10 +32,9 @@ class _SplashScreenState extends State<SplashScreen> {
       // cleared immediately — the app never trusts locally cached tokens.
       final hadProvider = service.isProviderAuthenticated;
       final providerValid = hadProvider
-          ? await session.validateProviderOnStartup().timeout(
-              const Duration(seconds: 8),
-              onTimeout: () => true,
-            )
+          ? await session
+                .validateProviderOnStartup()
+                .timeout(const Duration(seconds: 8), onTimeout: () => true)
           : false;
       if (hadProvider && !providerValid) {
         await service.clearProviderToken();
@@ -45,10 +42,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
       final hadBuyer = service.isAuthenticated;
       final buyerValid = hadBuyer
-          ? await session.validateBuyerOnStartup().timeout(
-              const Duration(seconds: 8),
-              onTimeout: () => true,
-            )
+          ? await session
+                .validateBuyerOnStartup()
+                .timeout(const Duration(seconds: 8), onTimeout: () => true)
           : false;
       if (hadBuyer && !buyerValid) {
         await service.clearToken();
@@ -84,59 +80,29 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(gradient: AppTheme.splashGradient),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned(
-              top: -70,
-              right: -60,
-              child: Container(
-                width: 240,
-                height: 240,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppTheme.goldAccent.withAlpha(18),
-                ),
+      backgroundColor: const Color(0xFF1C1C1E),
+      body: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 850),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) => Opacity(
+          opacity: value,
+          child: Transform.scale(scale: 1.03 - 0.03 * value, child: child),
+        ),
+        child: SizedBox.expand(
+          child: Image.asset(
+            'assets/images/Green_Modern_Food_Delivery_Order_Mobile_Design__1_-1785624074273.png',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => const ColoredBox(
+              color: Color(0xFF1C1C1E),
+              child: Center(
+                child: CircularProgressIndicator(color: Color(0xFFC8A96A)),
               ),
             ),
-            Positioned(
-              bottom: -90,
-              left: -70,
-              child: Container(
-                width: 280,
-                height: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppTheme.goldAccent.withAlpha(14),
-                ),
-              ),
-            ),
-            Semantics(
-              label: l10n.t('splashBackgroundLabel'),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const VeraBrand(size: 54, showTagline: true),
-                  const SizedBox(height: 48),
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      color: AppTheme.goldAccent,
-                      strokeWidth: 2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            semanticLabel:
+                AppLocalizations.of(context).t('splashBackgroundLabel'),
+          ),
         ),
       ),
     );

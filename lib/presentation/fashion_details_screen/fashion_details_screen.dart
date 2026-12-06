@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_localizations.dart';
+import '../../core/price_format.dart';
 import '../../core/user_interest_tracker.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/custom_image_widget.dart';
@@ -65,24 +66,18 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
     return _serverData ?? const {};
   }
 
-  /// Parses a price value that may be an int (299) or a String ("AED 299" / "299").
-  int _parsePrice(dynamic value) {
-    if (value == null) return 0;
-    if (value is int) return value;
-    if (value is double) return value.toInt();
-    // Strip non-numeric characters (e.g. "AED ", "درهم") and parse
-    final cleaned = value.toString().replaceAll(RegExp(r'[^0-9]'), '');
-    return int.tryParse(cleaned) ?? 0;
-  }
+  /// Parses a price value that may be an int (299), a double (299.5) or a
+  /// display string ("AED 299" / "299.00" / "٢٩٩").
+  double _parsePrice(dynamic value) => PriceFormat.parse(value) ?? 0;
 
-  /// Returns a display string for a price value.
-  String _priceLabel(dynamic value) {
-    if (value == null) return '';
-    if (value is int || value is double) return '${_parsePrice(value)} AED';
-    final str = value.toString().trim();
-    // Already contains AED or درهم — return as-is
-    if (str.toUpperCase().contains('AED') || str.contains('درهم')) return str;
-    return '$str AED';
+  /// Returns a display string for a price value, e.g. "299 AED".
+  ///
+  /// Falls back to the localised "Price on request" label when the payload has
+  /// no usable amount, so a bare currency code is never rendered.
+  String _priceLabel(dynamic value, AppLocalizations l10n) {
+    final amount = PriceFormat.parse(value);
+    if (amount == null || amount <= 0) return l10n.priceOnRequest;
+    return l10n.currencyAed(PriceFormat.amount(amount, withCode: false));
   }
 
   @override
@@ -344,7 +339,8 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
     final l10n = AppLocalizations.of(context);
     final price = _parsePrice(_product['price']);
     final originalPrice = _parsePrice(_product['originalPrice']);
-    final savings = originalPrice - price;
+    final hasDiscount = PriceFormat.hasDiscount(price, originalPrice);
+    final savings = hasDiscount ? originalPrice - price : 0.0;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(4.w, 2.h, 4.w, 0),
@@ -463,7 +459,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
               children: [
                 Flexible(
                   child: Text(
-                    _priceLabel(_product['price']),
+                    _priceLabel(_product['price'], l10n),
                     style: GoogleFonts.cairo(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w900,
@@ -473,38 +469,48 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    _priceLabel(_product['originalPrice']),
-                    style: GoogleFonts.cairo(
-                      fontSize: 13.sp,
-                      color: AppTheme.grayText,
-                      decoration: TextDecoration.lineThrough,
+                if (hasDiscount) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      _priceLabel(_product['originalPrice'], l10n),
+                      style: GoogleFonts.cairo(
+                        fontSize: 13.sp,
+                        color: AppTheme.grayText,
+                        decoration: TextDecoration.lineThrough,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
+                ],
                 const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryPinkDark,
-                    borderRadius: BorderRadius.circular(20.0),
-                  ),
-                  child: Text(
-                    l10n.t('saveAmount', args: {'amount': _priceLabel(_parsePrice(_product['originalPrice']) - _parsePrice(_product['price']))}),
-                    style: GoogleFonts.cairo(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                if (hasDiscount)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryPinkDark,
+                      borderRadius: BorderRadius.circular(20.0),
+                    ),
+                    child: Text(
+                      l10n.t(
+                        'saveAmount',
+                        args: {
+                          'amount': l10n.currencyAed(
+                            PriceFormat.amount(savings, withCode: false),
+                          ),
+                        },
+                      ),
+                      style: GoogleFonts.cairo(
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

@@ -4,6 +4,7 @@ import 'l10n/strings_ar.dart';
 import 'l10n/strings_en.dart';
 import 'l10n/strings_fr.dart';
 import 'l10n/strings_ur.dart';
+import 'price_format.dart';
 
 class AppLocalizations {
   final Locale locale;
@@ -548,6 +549,7 @@ class AppLocalizations {
   /// service layer) into the current UI language.
   String localizePrice(String raw) {
     final value = raw.trim();
+    if (value.isEmpty) return priceOnRequest;
     if (value == 'Price on request' ||
         value == 'On request' ||
         value == 'price on request') {
@@ -555,9 +557,34 @@ class AppLocalizations {
     }
     if (value == 'Free') return free;
     if (value.startsWith('From ')) {
-      return priceFrom.replaceFirst('{price}', value.substring(5).trim());
+      return priceFrom.replaceFirst(
+        '{price}',
+        localizePrice(value.substring(5).trim()),
+      );
     }
-    return value;
+
+    // A currency label without any amount ("AED", "درهم") is a broken payload;
+    // never let it through as if it were a real price.
+    if (!RegExp(r'\d').hasMatch(value)) return priceOnRequest;
+
+    final upper = value.toUpperCase();
+    final hasCurrency = upper.contains('AED') ||
+        upper.contains('SAR') ||
+        value.contains('درهم') ||
+        value.contains('د.إ');
+    // Already display-ready (including ranges and "/month" suffixes), except
+    // for zero amounts which mean the backend had no price after all.
+    if (hasCurrency) {
+      final amount = PriceFormat.parse(value);
+      if (amount != null && amount <= 0) return priceOnRequest;
+      return value;
+    }
+
+    // Numeric-only payload such as "299", "299.0" or "299.00".
+    final amount = PriceFormat.parse(value);
+    if (amount == null) return value;
+    if (amount <= 0) return priceOnRequest;
+    return currencyAed(PriceFormat.amount(amount, withCode: false));
   }
 
   /// Translates system-generated listing badge labels into the current UI

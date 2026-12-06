@@ -32,43 +32,43 @@ class _HomeCategoryGridWidgetState extends State<HomeCategoryGridWidget> {
     _CategoryData(
       nameKey: 'fashion',
       icon: Icons.diamond_rounded,
-      bgColor: const Color(0xFFF5E8D9),
-      iconColor: Color(0xFFB98F47),
+      bgColor: AppTheme.tintPinkMist,
+      iconColor: Color(0xFFEC4899),
       route: AppRoutes.fashionHubScreen,
     ),
     _CategoryData(
       nameKey: 'realEstate',
       icon: Icons.villa_rounded,
-      bgColor: const Color(0xFFF7EEDC),
-      iconColor: Color(0xFFA9813F),
+      bgColor: AppTheme.tintLemon,
+      iconColor: Color(0xFFD97706),
       route: AppRoutes.realEstateScreen,
     ),
     _CategoryData(
       nameKey: 'clinics',
       icon: Icons.health_and_safety_rounded,
-      bgColor: const Color(0xFFE8F0EA),
-      iconColor: Color(0xFF7E9C92),
+      bgColor: AppTheme.tintBlue,
+      iconColor: Color(0xFF2563EB),
       route: AppRoutes.clinicsScreen,
     ),
     _CategoryData(
       nameKey: 'salons',
       icon: Icons.auto_awesome_rounded,
-      bgColor: const Color(0xFFF0E9F0),
-      iconColor: Color(0xFFA98CA5),
+      bgColor: AppTheme.tintVioletMist,
+      iconColor: Color(0xFF7C3AED),
       route: AppRoutes.salonsScreen,
     ),
     _CategoryData(
       nameKey: 'jobs',
       icon: Icons.badge_rounded,
-      bgColor: const Color(0xFFEDF1E6),
-      iconColor: Color(0xFF8FA37D),
+      bgColor: AppTheme.tintGreenMist,
+      iconColor: Color(0xFF059669),
       route: AppRoutes.jobsScreen,
     ),
     _CategoryData(
       nameKey: 'gym',
       icon: Icons.sports_gymnastics_rounded,
-      bgColor: const Color(0xFFF7EDDF),
-      iconColor: Color(0xFFC08A5E),
+      bgColor: AppTheme.tintOrangeMist,
+      iconColor: Color(0xFFEA580C),
       route: AppRoutes.gymSportsScreen,
     ),
   ];
@@ -179,8 +179,8 @@ class _CategoryIconButtonState extends State<_CategoryIconButton>
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 66,
-              height: 66,
+              width: 60,
+              height: 60,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -191,7 +191,6 @@ class _CategoryIconButtonState extends State<_CategoryIconButton>
                   ],
                 ),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.goldLight, width: 1.5),
                 boxShadow: [
                   BoxShadow(
                     color: widget.category.iconColor.withAlpha(40),
@@ -213,7 +212,7 @@ class _CategoryIconButtonState extends State<_CategoryIconButton>
               maxLines: 2,
               style: GoogleFonts.cairo(
                 fontSize: 12,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 color: AppTheme.charcoal,
                 height: 1.2,
               ),

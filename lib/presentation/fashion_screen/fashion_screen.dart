@@ -1,6 +1,8 @@
 import '../../core/app_export.dart';
 import '../../core/app_localizations.dart';
+import '../../core/price_format.dart';
 import '../../services/vera_api_service.dart';
+import '../../widgets/pressable_scale.dart';
 
 class FashionScreen extends StatefulWidget {
   const FashionScreen({super.key});
@@ -48,6 +50,16 @@ class _FashionScreenState extends State<FashionScreen> {
       'isFavorite': p.isFavorite,
       'colors': p.colors,
     };
+  }
+
+  /// Formats any incoming price payload for display, e.g. "299 AED".
+  /// Falls back to the localised "Price on request" label when there is no
+  /// usable amount, so a bare currency code is never shown.
+  String _priceText(dynamic raw) {
+    final l10n = AppLocalizations.of(context);
+    final amount = PriceFormat.parse(raw);
+    if (amount == null || amount <= 0) return l10n.priceOnRequest;
+    return l10n.currencyAed(PriceFormat.amount(amount, withCode: false));
   }
 
   Future<void> _loadProducts() async {
@@ -362,10 +374,10 @@ class _FashionScreenState extends State<FashionScreen> {
     if (index >= _products.length) return const SizedBox.shrink();
     final p = _products[index];
     final isFav = index < _favorites.length ? _favorites[index] : false;
-    final hasDiscount = (p['originalPrice'] as num) != (p['price'] as num);
+    final hasDiscount = PriceFormat.hasDiscount(p['price'], p['originalPrice']);
     final badge = p['badge'] as String? ?? '';
 
-    return GestureDetector(
+    return PressableScale(
       onTap: () => _showProductDetails(p, index),
       child: Container(
         decoration: BoxDecoration(
@@ -483,7 +495,7 @@ class _FashionScreenState extends State<FashionScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          '${p['price']} AED',
+                          _priceText(p['price']),
                           style: GoogleFonts.cairo(
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
@@ -497,7 +509,7 @@ class _FashionScreenState extends State<FashionScreen> {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            '${p['originalPrice']}',
+                            _priceText(p['originalPrice']),
                             style: GoogleFonts.cairo(
                               fontSize: 11,
                               color: AppTheme.grayText,
@@ -523,9 +535,9 @@ class _FashionScreenState extends State<FashionScreen> {
     if (index >= _products.length) return const SizedBox.shrink();
     final p = _products[index];
     final isFav = index < _favorites.length ? _favorites[index] : false;
-    final hasDiscount = (p['originalPrice'] as num) != (p['price'] as num);
+    final hasDiscount = PriceFormat.hasDiscount(p['price'], p['originalPrice']);
 
-    return GestureDetector(
+    return PressableScale(
       onTap: () => _showProductDetails(p, index),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -604,7 +616,7 @@ class _FashionScreenState extends State<FashionScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          '${p['price']} AED',
+                          _priceText(p['price']),
                           style: GoogleFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
@@ -618,7 +630,7 @@ class _FashionScreenState extends State<FashionScreen> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            '${p['originalPrice']}',
+                            _priceText(p['originalPrice']),
                             style: GoogleFonts.cairo(
                               fontSize: 12,
                               color: AppTheme.grayText,
@@ -821,7 +833,7 @@ class _FashionScreenState extends State<FashionScreen> {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    '${p['price']} AED',
+                                    _priceText(p['price']),
                                     style: GoogleFonts.cairo(
                                       fontSize: 20,
                                       fontWeight: FontWeight.w800,

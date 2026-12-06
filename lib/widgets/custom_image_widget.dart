@@ -163,13 +163,12 @@ class CustomImageWidget extends StatelessWidget {
           fit: fit,
           imageUrl: resolvedUrl,
           color: color,
-          placeholder: (context, url) => SizedBox(
-            height: 30,
-            width: 30,
-            child: LinearProgressIndicator(
-              color: Colors.grey.shade200,
-              backgroundColor: Colors.grey.shade100,
-            ),
+          fadeInDuration: const Duration(milliseconds: 260),
+          fadeOutDuration: const Duration(milliseconds: 120),
+          placeholder: (context, url) => Container(
+            height: height,
+            width: width,
+            color: Theme.of(context).cardColor,
           ),
           errorWidget: (context, url, error) =>
               errorWidget ??

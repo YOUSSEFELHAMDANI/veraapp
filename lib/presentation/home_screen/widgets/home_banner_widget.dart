@@ -36,11 +36,11 @@ class _HomeBannerWidgetState extends State<HomeBannerWidget> {
   bool _isLoading = true;
 
   static const List<Color> _bgColors = [
-    Color(0xFFF1E2D2),
-    Color(0xFFF5E9DB),
-    Color(0xFFEFE6D9),
-    Color(0xFFF3E4D4),
-    Color(0xFFEAE2D6),
+    Color(0xFFEFA9B8),
+    Color(0xFFD898AA),
+    Color(0xFFDCCFE8),
+    Color(0xFFC8A96A),
+    Color(0xFFB8D4E8),
   ];
 
   @override
@@ -154,10 +154,10 @@ class _HomeBannerWidgetState extends State<HomeBannerWidget> {
     if (_isLoading) {
       return Container(
         margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-        height: 180,
+        height: 160,
         decoration: BoxDecoration(
-          color: AppTheme.tintCream,
-          borderRadius: BorderRadius.circular(24),
+          color: AppTheme.borderLight,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: const Center(
           child: CircularProgressIndicator(
@@ -174,7 +174,7 @@ class _HomeBannerWidgetState extends State<HomeBannerWidget> {
       children: [
         Container(
           margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-          height: 180,
+          height: 160,
           child: PageView.builder(
             controller: _controller,
             onPageChanged: (i) => setState(() => _current = i),
@@ -193,7 +193,7 @@ class _HomeBannerWidgetState extends State<HomeBannerWidget> {
               height: 6,
               decoration: BoxDecoration(
                 color: _current == i
-                    ? AppTheme.goldAccent
+                    ? AppTheme.primaryPink
                     : AppTheme.borderMedium,
                 borderRadius: BorderRadius.circular(100),
               ),
@@ -243,12 +243,8 @@ class _BannerCard extends StatelessWidget {
       onTap: () => context.push(_routeForBanner()),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFF6E6D6), Color(0xFFFDF5EC)],
-          ),
-          borderRadius: BorderRadius.circular(24),
+          color: banner.bgColor,
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
               color: banner.bgColor.withAlpha(102),
@@ -271,10 +267,10 @@ class _BannerCard extends StatelessWidget {
                     Text(
                       banner.title,
                       style: GoogleFonts.cairo(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.charcoal,
-                        height: 1.2,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.25,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -283,7 +279,8 @@ class _BannerCard extends StatelessWidget {
                       banner.subtitle,
                       style: GoogleFonts.cairo(
                         fontSize: 12,
-                        color: AppTheme.grayText,
+                        color: Colors.white.withAlpha(217),
+                        height: 1.3,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -294,15 +291,23 @@ class _BannerCard extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.goldAccent,
+                        color: AppTheme.charcoal,
                         borderRadius: BorderRadius.circular(100),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(28),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       child: Text(
                         banner.ctaText,
                         style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ),
@@ -315,19 +320,19 @@ class _BannerCard extends StatelessWidget {
               flex: 45,
               child: ClipRRect(
                 borderRadius: const BorderRadiusDirectional.only(
-                  topEnd: Radius.circular(24),
-                  bottomEnd: Radius.circular(24),
+                  topEnd: Radius.circular(20),
+                  bottomEnd: Radius.circular(20),
                 ),
                 child: banner.imageUrl.isNotEmpty
                     ? CustomImageWidget(
                         imageUrl: banner.imageUrl,
                         width: double.infinity,
-                        height: 180,
+                        height: 160,
                         fit: BoxFit.cover,
                         semanticLabel: l10n.bannerSemanticLabel(banner.title),
                       )
                     : Container(
-                        height: 180,
+                        height: 160,
                         color: banner.bgColor.withAlpha(180),
                       ),
               ),
