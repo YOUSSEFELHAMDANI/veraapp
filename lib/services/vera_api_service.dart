@@ -2792,12 +2792,15 @@ class VeraApiService {
   /// GET /api/home/banners?type=<bannerType>
   Future<List<VeraBanner>> fetchBannersByType(String bannerType) async {
     try {
-      final res = await _dio.get(
-        '/home/banners',
-        queryParameters: {'type': bannerType},
-      );
+      final res = await _dio.get('/home/banners');
       final data = _extractList(res.data);
-      return data.map((e) => VeraBanner.fromJson(e)).toList();
+      return data
+          .where((e) =>
+              (e['banner_type'] ?? e['bannerType'] ?? e['type'] ?? '')
+                  .toString() ==
+              bannerType)
+          .map((e) => VeraBanner.fromJson(e))
+          .toList();
     } catch (_) {}
     return [];
   }
