@@ -117,7 +117,7 @@ class _HomeCategoryGridWidgetState extends State<HomeCategoryGridWidget> {
               crossAxisCount: crossAxisCount,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              childAspectRatio: widget.isTablet ? 0.85 : 0.95,
+              mainAxisExtent: 104,
             ),
             itemCount: _categories.length,
             itemBuilder: (context, i) =>

@@ -99,7 +99,7 @@ class _HomeCategoryBannerWidgetState extends State<HomeCategoryBannerWidget> {
                   clipBehavior: Clip.antiAlias,
                   child: Image.network(
                     banner.imageUrl,
-                    fit: BoxFit.contain,
+                    fit: BoxFit.cover,
                     width: double.infinity,
                     errorBuilder: (_, __, ___) => Container(
                       color: Theme.of(context).colorScheme.surface,
