@@ -18,7 +18,7 @@ class VeraProductCard extends StatefulWidget {
   static const double imageAspect = 3 / 2;
 
   /// Worst-case text block height (title + rating + price) at 1.0 text scale.
-  static const double _textBlockBase = 140;
+  static const double _textBlockBase = 130;
 
   final String imageUrl;
   final String imageLabel;
@@ -256,34 +256,39 @@ class _VeraProductCardState extends State<VeraProductCard> {
                         color: c.textPrimary,
                       ),
                     ),
-                    if (showRating) ...[
-                      const SizedBox(height: 4),
-                      SizedBox(
-                      height: 18 * scale,
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: 16,
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            size: 13,
-                            color: Color(0xFFFFC107),
-                          ),
-                          const SizedBox(width: 3),
-                          Flexible(
-                            child: Text(
-                              '${widget.rating.toStringAsFixed(1)}$reviewCount',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.cairo(
-                                fontSize: 11,
-                                color: c.textSecondary,
-                              ),
+                          ...List.generate(
+                            5,
+                            (i) => Icon(
+                              Icons.star_rounded,
+                              size: 13,
+                              color: showRating && i < widget.rating.round()
+                                  ? const Color(0xFFFFC107)
+                                  : c.border,
                             ),
                           ),
+                          if (showRating) ...[
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${widget.rating.toStringAsFixed(1)}$reviewCount',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  color: c.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
-                    ],
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [

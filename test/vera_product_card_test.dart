@@ -98,7 +98,7 @@ void main() {
     expect(find.text('4.5 (0)'), findsNothing);
   });
 
-  testWidgets('price sits directly under the text with no reserved gap', (tester) async {
+  testWidgets('stars always show and the price sits right under them', (tester) async {
     await tester.pumpWidget(_app(children: [
       _card(title: 'Short', reviews: 0),
     ]));
@@ -106,7 +106,8 @@ void main() {
     final title = find.text('Short');
     final price = find.text('AED 75');
     final gap = tester.getTopLeft(price).dy - tester.getBottomLeft(title).dy;
-    expect(gap, lessThan(12));
+    expect(gap, lessThan(32));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(5));
   });
 
   testWidgets('discount shows the struck-through reference price', (tester) async {
