@@ -292,7 +292,6 @@ class _PromoCard extends StatelessWidget {
       child: VeraProductCard(
         imageUrl: item.imageUrl,
         imageLabel: l10n.serviceImageLabel(item.name),
-        badge: item.badge,
         category: item.category.isNotEmpty ? item.category : l10n.services,
         title: item.name,
         rating: item.rating,

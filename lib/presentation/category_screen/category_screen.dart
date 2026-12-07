@@ -2331,7 +2331,6 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     return VeraProductCard(
       imageUrl: p['image'] as String,
       imageLabel: l10n.productPhotoLabel(p['title'] as String),
-      badge: p['badge'] as String?,
       category: p['brand'] as String? ?? '',
       title: p['title'] as String,
       rating: (p['rating'] as num?)?.toDouble() ?? 0,
@@ -2340,23 +2339,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       originalPrice: hasDiscount
           ? l10n.localizePrice(p['originalPrice'] as String)
           : null,
+      isFavorite: isSaved,
+      onFavorite: () => setState(() => p['isSaved'] = !isSaved),
       width: _gridTileWidth(context),
       onTap: () => context.push(_cfg.detailRoute, extra: p),
-      overlayEnd: GestureDetector(
-        onTap: () => setState(() => p['isSaved'] = !isSaved),
-        child: Container(
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: Colors.white.withAlpha(230),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            size: 16,
-            color: isSaved ? AppTheme.primaryPinkDark : AppTheme.grayText,
-          ),
-        ),
-      ),
     );
   }
 

@@ -6,6 +6,7 @@ import '../../routes/app_routes.dart';
 import '../../services/vera_api_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/custom_image_widget.dart';
+import '../../widgets/vera_product_card.dart';
 
 class OffersScreen extends StatefulWidget {
   const OffersScreen({super.key});
@@ -395,7 +396,11 @@ class _OffersScreenState extends State<OffersScreen> {
           crossAxisCount: isTablet ? 3 : 2,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          childAspectRatio: 0.78,
+          childAspectRatio: VeraProductCard.gridAspectRatio(
+            context,
+            (MediaQuery.sizeOf(context).width - 40 - 12 * (isTablet ? 2 : 1)) /
+                (isTablet ? 3 : 2),
+          ),
         ),
         delegate: SliverChildBuilderDelegate(
           (context, i) => Container(
@@ -443,13 +448,18 @@ class _OffersScreenState extends State<OffersScreen> {
         crossAxisCount: isTablet ? 3 : 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.78,
+        childAspectRatio: VeraProductCard.gridAspectRatio(
+          context,
+          (MediaQuery.sizeOf(context).width - 40 - 12 * (isTablet ? 2 : 1)) /
+              (isTablet ? 3 : 2),
+        ),
       ),
       delegate: SliverChildBuilderDelegate(
         (context, i) => _OfferCard(
           service: _items[i],
-          color: _categoryColor(_items[i]),
           price: _formatPrice(_items[i], l10n),
+          width: (MediaQuery.sizeOf(context).width - 40 - 12 * (isTablet ? 2 : 1)) /
+              (isTablet ? 3 : 2),
           onTap: () => context.push(
             _detailRoute(_items[i]),
             extra: _items[i].toCardMap(),
@@ -560,14 +570,14 @@ class _BannerCard extends StatelessWidget {
 
 class _OfferCard extends StatelessWidget {
   final VeraService service;
-  final Color color;
   final String price;
+  final double width;
   final VoidCallback onTap;
 
   const _OfferCard({
     required this.service,
-    required this.color,
     required this.price,
+    required this.width,
     required this.onTap,
   });
 
@@ -576,125 +586,16 @@ class _OfferCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final categoryText =
         service.category.isNotEmpty ? service.category : l10n.services;
-    return GestureDetector(
+    return VeraProductCard(
+      imageUrl: service.imageUrl,
+      imageLabel: l10n.serviceImageLabel(service.name),
+      category: categoryText,
+      title: service.name,
+      rating: service.rating,
+      reviews: 0,
+      price: price,
+      width: width,
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.borderLight),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(13),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(16),
-                  ),
-                  child: service.imageUrl.isNotEmpty
-                      ? CustomImageWidget(
-                          imageUrl: service.imageUrl,
-                          height: 96,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          semanticLabel: l10n.serviceImageLabel(service.name),
-                        )
-                      : Container(
-                          height: 96,
-                          width: double.infinity,
-                          color: color.withAlpha(60),
-                          child: Icon(
-                            Icons.local_offer_outlined,
-                            color: color,
-                            size: 30,
-                          ),
-                        ),
-                ),
-                PositionedDirectional(
-                  top: 8,
-                  start: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withAlpha(153),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: Text(
-                      categoryText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.cairo(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    service.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.charcoal,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.star_rounded,
-                        size: 12,
-                        color: Color(0xFFFFC107),
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '${service.rating}',
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          color: AppTheme.grayText,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    price,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: color,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

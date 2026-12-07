@@ -80,14 +80,14 @@ void main() {
           }),
         ),
       ));
-      expect(values.single, inInclusiveRange(180, 200));
+      expect(values.single, inInclusiveRange(140, 180));
     });
   }
 
-  test('card is landscape-image on top: image height is 16:9 of width', () {
+  test('card is landscape-image on top: image height is 3:2 of width', () {
     const width = 190.0;
-    expect(VeraProductCard.imageAspect, closeTo(16 / 9, 0.0001));
-    expect(width / VeraProductCard.imageAspect, closeTo(106.9, 0.1));
+    expect(VeraProductCard.imageAspect, closeTo(3 / 2, 0.0001));
+    expect(width / VeraProductCard.imageAspect, closeTo(126.7, 0.1));
   });
 
   testWidgets('rating is hidden without reviews and shown with reviews', (tester) async {
