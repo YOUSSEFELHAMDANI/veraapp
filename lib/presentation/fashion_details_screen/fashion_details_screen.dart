@@ -5,6 +5,7 @@ import 'package:sizer/sizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_localizations.dart';
 import '../../core/price_format.dart';
+import '../../core/text_direction_util.dart';
 import '../../core/user_interest_tracker.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/custom_image_widget.dart';
@@ -106,15 +107,6 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
     super.dispose();
   }
 
-  void _onThumbnailTap(int index) {
-    setState(() => _selectedImageIndex = index);
-    _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -142,154 +134,204 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
   Widget _buildGallerySection() {
     final l10n = AppLocalizations.of(context);
     final images = _galleryImages;
-    return SizedBox(
-      height: 38.h,
-      child: Stack(
-        children: [
-          // Main image pager
-          PageView.builder(
-            controller: _pageController,
-            itemCount: images.isEmpty ? 1 : images.length,
-            onPageChanged: (i) => setState(() => _selectedImageIndex = i),
-            itemBuilder: (context, index) => CustomImageWidget(
-              imageUrl: images.isEmpty ? null : images[index],
-              width: double.infinity,
-              height: 38.h,
-              fit: BoxFit.cover,
-              semanticLabel: images.isEmpty
-                  ? l10n.t('productImageCount', args: {'current': '0', 'total': '0'})
-                  : l10n.t('productImageCount', args: {'current': '${index + 1}', 'total': '${images.length}'}),
-            ),
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final galleryH =
+        (MediaQuery.of(context).size.height * 0.34).clamp(280.0, 340.0);
+    final multiple = images.length > 1;
+
+    final Widget pager = PageView.builder(
+      controller: _pageController,
+      itemCount: images.isEmpty ? 1 : images.length,
+      onPageChanged: (i) => setState(() => _selectedImageIndex = i),
+      itemBuilder: (context, index) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: CustomImageWidget(
+            imageUrl: images.isEmpty ? null : images[index],
+            width: double.infinity,
+            height: galleryH,
+            fit: BoxFit.cover,
+            semanticLabel: images.isEmpty
+                ? l10n.t('productImageCount', args: {'current': '0', 'total': '0'})
+                : l10n.t('productImageCount',
+                    args: {'current': '${index + 1}', 'total': '${images.length}'}),
           ),
-
-          // Top bar
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _circleButton(
-                      Icons.arrow_back_ios_new_rounded,
-                      () => context.pop(),
-                    ),
-                    Row(
-                      children: [
-                        _circleButton(Icons.share_outlined, _onShare),
-                        const SizedBox(width: 8),
-                        _circleButton(
-                          _isWishlisted
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          () => setState(() => _isWishlisted = !_isWishlisted),
-                          iconColor: _isWishlisted
-                              ? AppTheme.primaryPinkDark
-                              : AppTheme.charcoal,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Discount badge — only when the product actually carries one.
-          if (((_product['badge'] as String?) ?? '').trim().isNotEmpty)
-            Positioned(
-              top: MediaQuery.of(context).padding.top + 60,
-              left: 16,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryPinkDark,
-                  borderRadius: BorderRadius.circular(20.0),
-                ),
-                child: Text(
-                  (_product['badge'] as String?) ?? '',
-                  style: GoogleFonts.cairo(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-
-          // Image counter — pointless for a single image.
-          if (images.length > 1)
-            Positioned(
-              bottom: 56,
-              right: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black.withAlpha(140),
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
-                child: Text(
-                  '${_selectedImageIndex + 1}/${images.length}',
-                  style: GoogleFonts.cairo(
-                    fontSize: 10.sp,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-
-          // Thumbnails row
-          if (images.length > 1)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 52,
-                color: Colors.white.withAlpha(230),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: images.length,
-                  itemBuilder: (context, index) {
-                    final isSelected = _selectedImageIndex == index;
-                    return GestureDetector(
-                      onTap: () => _onThumbnailTap(index),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8.0),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppTheme.primaryPinkDark
-                                : Colors.transparent,
-                            width: 2,
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6.0),
-                          child: CustomImageWidget(
-                            imageUrl: images[index],
-                            width: 40,
-                            height: 40,
-                            fit: BoxFit.cover,
-                            semanticLabel: l10n.t('thumbnailNumber', args: {'number': '${index + 1}'}),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
+    );
+
+    final topBar = SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _circleButton(
+              Icons.arrow_back_rounded,
+              () => context.pop(),
+            ),
+            Row(
+              children: [
+                _circleButton(Icons.share_outlined, _onShare),
+                const SizedBox(width: 8),
+                _circleButton(
+                  _isWishlisted
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  () => setState(() => _isWishlisted = !_isWishlisted),
+                  iconColor: _isWishlisted
+                      ? AppTheme.primaryPinkDark
+                      : AppTheme.charcoal,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final discountBadge =
+        (((_product['badge'] as String?) ?? '').trim().isNotEmpty)
+            ? PositionedDirectional(
+                top: MediaQuery.of(context).padding.top + 56,
+                start: 22,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryPinkDark,
+                    borderRadius: BorderRadius.circular(20.0),
+                  ),
+                  child: Text(
+                    (_product['badge'] as String?) ?? '',
+                    style: GoogleFonts.cairo(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              )
+            : const SizedBox.shrink();
+
+    final counter = multiple
+        ? PositionedDirectional(
+            bottom: 14,
+            end: 22,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.black.withAlpha(140),
+                borderRadius: BorderRadius.circular(12.0),
+              ),
+              child: Text(
+                '${_selectedImageIndex + 1}/${images.length}',
+                style: GoogleFonts.cairo(
+                  fontSize: 10.sp,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          )
+        : const SizedBox.shrink();
+
+    Widget arrow(IconData icon, VoidCallback onTap) => Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: Colors.white.withAlpha(215),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(20),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: IconButton(
+            onPressed: onTap,
+            icon: Icon(icon, size: 16, color: AppTheme.charcoal),
+            padding: EdgeInsets.zero,
+          ),
+        );
+
+    final arrows = multiple
+        ? <Widget>[
+            PositionedDirectional(
+              start: 22,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: arrow(
+                  isRtl
+                      ? Icons.arrow_forward_ios_rounded
+                      : Icons.arrow_back_ios_rounded,
+                  () => _pageController.previousPage(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              end: 22,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: arrow(
+                  isRtl
+                      ? Icons.arrow_back_ios_rounded
+                      : Icons.arrow_forward_ios_rounded,
+                  () => _pageController.nextPage(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                  ),
+                ),
+              ),
+            ),
+          ]
+        : <Widget>[];
+
+    return Column(
+      children: [
+        SizedBox(
+          height: galleryH,
+          child: Stack(
+            children: [
+              pager,
+              topBar,
+              discountBadge,
+              counter,
+              ...arrows,
+            ],
+          ),
+        ),
+        if (multiple)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(images.length, (i) {
+                final active = i == _selectedImageIndex;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: active ? 18 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? AppTheme.primaryPinkDark
+                        : AppTheme.borderMedium,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                );
+              }),
+            ),
+          ),
+      ],
     );
   }
 
@@ -334,79 +376,104 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Title + brand badge
-          Row(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  (_product['title'] as String?) ?? '',
-                  style: GoogleFonts.cairo(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.charcoal,
-                    height: 1.3,
+              Text(
+                (_product['title'] as String?) ?? '',
+                textDirection:
+                    ((_product['title'] as String?) ?? '').estimatedDirection,
+                textAlign: TextAlign.start,
+                style: GoogleFonts.cairo(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.charcoal,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (((_product['brand'] as String?) ?? '').isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.tintLavender,
+                    borderRadius: BorderRadius.circular(8.0),
+                    border: Border.all(color: const Color(0xFFD4B8FF)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.verified_rounded,
+                        size: 12,
+                        color: Color(0xFF7C3AED),
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        (_product['brand'] as String?) ?? '',
+                        style: GoogleFonts.cairo(
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF7C3AED),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.tintLavender,
-                  borderRadius: BorderRadius.circular(8.0),
-                  border: Border.all(color: const Color(0xFFD4B8FF)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.verified_rounded,
-                      size: 12,
-                      color: Color(0xFF7C3AED),
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      (_product['brand'] as String?) ?? '',
-                      style: GoogleFonts.cairo(
-                        fontSize: 9.sp,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF7C3AED),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
 
           // Rating + stock
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ...List.generate(
-                5,
-                (i) => Icon(
-                  i < ((_product['rating'] as num?)?.toDouble() ?? 0.0).floor()
-                      ? Icons.star_rounded
-                      : Icons.star_border_rounded,
-                  size: 16,
-                  color: const Color(0xFFFFB547),
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    final rating =
+                        (_product['rating'] as num?)?.toDouble() ?? 0.0;
+                    final reviews =
+                        (_product['reviews'] as num?)?.toInt() ?? 0;
+                    if (rating <= 0 || reviews <= 0) {
+                      return Text(
+                        l10n.noReviews,
+                        style: GoogleFonts.cairo(
+                          fontSize: 11.sp,
+                          color: AppTheme.grayText,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      );
+                    }
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ...List.generate(
+                          5,
+                          (i) => Icon(
+                            i < rating.round()
+                                ? Icons.star_rounded
+                                : Icons.star_border_rounded,
+                            size: 16,
+                            color: const Color(0xFFFFB547),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${rating.toStringAsFixed(1)} ($reviews ${l10n.reviewsCount})',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11.sp,
+                            color: AppTheme.grayText,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '${_product['rating'] ?? 0} (${_product['reviews'] ?? 0} ${l10n.reviewsCount})',
-                  style: GoogleFonts.cairo(
-                    fontSize: 11.sp,
-                    color: AppTheme.grayText,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -418,7 +485,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
                   children: [
                     const Icon(Icons.circle, size: 6, color: AppTheme.success),
                     const SizedBox(width: 4),
-                  Text(
+                    Text(
                       l10n.inStock,
                       style: GoogleFonts.cairo(
                         fontSize: 10.sp,
@@ -702,6 +769,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
             const SizedBox(height: 8),
             VeraExpandableDescription(
               text: (_product['description'] as String?) ?? '',
+              startExpanded: true,
             ),
             const SizedBox(height: 14),
 
@@ -795,37 +863,55 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Big rating number
-                Column(
-                  children: [
-                    Text(
-                      '${_product['rating'] ?? 0}',
-                      style: GoogleFonts.cairo(
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.charcoal,
-                      ),
-                    ),
-                    Row(
-                      children: List.generate(
-                        5,
-                        (i) => Icon(
-                          i < 5
-                              ? Icons.star_rounded
-                              : Icons.star_border_rounded,
-                          size: 12,
-                          color: const Color(0xFFFFB547),
+                Builder(
+                  builder: (context) {
+                    final rating =
+                        (_product['rating'] as num?)?.toDouble() ?? 0.0;
+                    final reviews =
+                        (_product['reviews'] as num?)?.toInt() ?? 0;
+                    if (reviews <= 0) {
+                      return Text(
+                        l10n.noReviews,
+                        style: GoogleFonts.cairo(
+                          fontSize: 13.sp,
+                          color: AppTheme.grayText,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '(${_product['reviews'] ?? 0})',
-                      style: GoogleFonts.cairo(
-                        fontSize: 9.sp,
-                        color: AppTheme.grayText,
-                      ),
-                    ),
-                  ],
+                      );
+                    }
+                    return Column(
+                      children: [
+                        Text(
+                          rating.toStringAsFixed(1),
+                          style: GoogleFonts.cairo(
+                            fontSize: 28.sp,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.charcoal,
+                          ),
+                        ),
+                        Row(
+                          children: List.generate(
+                            5,
+                            (i) => Icon(
+                              i < rating.round()
+                                  ? Icons.star_rounded
+                                  : Icons.star_border_rounded,
+                              size: 12,
+                              color: const Color(0xFFFFB547),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '($reviews)',
+                          style: GoogleFonts.cairo(
+                            fontSize: 9.sp,
+                            color: AppTheme.grayText,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(width: 16),
 

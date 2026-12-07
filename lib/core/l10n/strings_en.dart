@@ -328,6 +328,7 @@ const Map<String, String> stringsEn = {
   'yourReview': 'Your Review',
   'submitReview': 'Submit Review',
   'reviewsCount': 'Reviews',
+  'noReviews': 'No reviews yet',
   // ── Login ─────────────────────────────────────────────────────
   'verifyLogin': 'Verify your login',
   'enterCodeSentTo': 'Enter the code we sent to {email}',

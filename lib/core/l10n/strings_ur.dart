@@ -266,6 +266,7 @@ const Map<String, String> stringsUr = {
   'yourReview': 'آپ کا جائزہ',
   'submitReview': 'جائزہ جمع کریں',
   'reviewsCount': 'جائزے',
+  'noReviews': 'ابھی کوئی جائزہ نہیں',
   // ── Login ─────────────────────────────────────────────────────
   'verifyLogin': 'اپنے لاگ ان کی تصدیق کریں',
   'enterCodeSentTo': '{email} پر بھیجا گیا کوڈ درج کریں',

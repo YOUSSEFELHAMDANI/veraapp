@@ -328,6 +328,7 @@ const Map<String, String> stringsAr = {
   'yourReview': 'تقييمك',
   'submitReview': 'إرسال التقييم',
   'reviewsCount': 'التقييمات',
+  'noReviews': 'لا توجد تقييمات بعد',
   // ── Login ─────────────────────────────────────────────────────
   'verifyLogin': 'تحقق من تسجيل الدخول',
   'enterCodeSentTo': 'أدخل الرمز الذي أرسلناه إلى {email}',

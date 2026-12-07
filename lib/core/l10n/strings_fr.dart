@@ -266,6 +266,7 @@ const Map<String, String> stringsFr = {
   'yourReview': 'Votre avis',
   'submitReview': 'Envoyer l\'avis',
   'reviewsCount': 'Avis',
+  'noReviews': 'Aucun avis pour le moment',
   // ── Login ─────────────────────────────────────────────────────
   'verifyLogin': 'Vérifier votre connexion',
   'enterCodeSentTo': 'Saisissez le code envoyé à {email}',

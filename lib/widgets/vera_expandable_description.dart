@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/app_localizations.dart';
+import '../core/text_direction_util.dart';
 import '../theme/vera_tokens.dart';
 
 /// Long-form text block (product, service, property, provider descriptions).
@@ -12,12 +13,14 @@ class VeraExpandableDescription extends StatefulWidget {
   final String text;
   final int previewLength;
   final double fontSize;
+  final bool startExpanded;
 
   const VeraExpandableDescription({
     super.key,
     required this.text,
     this.previewLength = 1200,
     this.fontSize = 14,
+    this.startExpanded = false,
   });
 
   @override
@@ -26,15 +29,23 @@ class VeraExpandableDescription extends StatefulWidget {
 }
 
 class _VeraExpandableDescriptionState extends State<VeraExpandableDescription> {
-  bool _expanded = false;
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded = widget.startExpanded;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final text = widget.text.trim();
+    final text = normalizeParagraphSpacing(widget.text);
     if (text.isEmpty) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context);
     final colors = context.veraColors;
+    final ambient = Directionality.of(context);
+    final detected = text.estimatedDirection ?? ambient;
     final collapsible = text.length > widget.previewLength;
     final collapsed = collapsible && !_expanded;
     final shown = collapsed
@@ -46,6 +57,8 @@ class _VeraExpandableDescriptionState extends State<VeraExpandableDescription> {
       children: [
         SelectableText(
           shown,
+          textDirection: detected,
+          textAlign: TextAlign.start,
           style: GoogleFonts.cairo(
             fontSize: widget.fontSize,
             height: 1.7,

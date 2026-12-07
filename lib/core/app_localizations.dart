@@ -489,6 +489,7 @@ class AppLocalizations {
   String get yourReview => t('yourReview');
   String get submitReview => t('submitReview');
   String get reviewsCount => t('reviewsCount');
+  String get noReviews => t('noReviews');
 
   // ── Auth flow (login / register / OTP / forgot password) ──────
   String get verifyLogin => t('verifyLogin');
