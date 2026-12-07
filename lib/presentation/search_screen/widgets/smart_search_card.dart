@@ -112,7 +112,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
                       style: GoogleFonts.cairo(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.onLightSurface,
+                        color: AppTheme.onGradient,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -120,7 +120,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
                       l10n.smartSearchSubtitle,
                       style: GoogleFonts.cairo(
                         fontSize: 11.5,
-                        color: AppTheme.onLightSurfaceMuted,
+                        color: AppTheme.onGradientMuted,
                         height: 1.4,
                       ),
                     ),

@@ -164,7 +164,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : _userName;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      decoration: const BoxDecoration(gradient: AppTheme.splashGradient),
+      decoration: BoxDecoration(gradient: AppTheme.splashGradient),
       child: Row(
         children: [
           // Avatar + greeting
@@ -212,7 +212,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   l10n.welcomeBack,
                   style: GoogleFonts.cairo(
                     fontSize: 12,
-                    color: AppTheme.onLightSurfaceMuted,
+                    color: AppTheme.onGradientMuted,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -223,7 +223,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.onLightSurface,
+                    color: AppTheme.onGradient,
                   ),
                 ),
               ],
@@ -384,14 +384,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.onLightSurface,
+                      color: AppTheme.onGradient,
                     ),
                   ),
                   Text(
                     l10n.aiAssistantSubtitle,
                     style: GoogleFonts.cairo(
                       fontSize: 12,
-                      color: AppTheme.onLightSurfaceMuted,
+                      color: AppTheme.onGradientMuted,
                     ),
                   ),
                 ],

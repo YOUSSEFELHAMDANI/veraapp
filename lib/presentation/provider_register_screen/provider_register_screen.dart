@@ -352,7 +352,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppTheme.goldLight,
                 shape: BoxShape.circle,
               ),
@@ -445,7 +445,7 @@ class _ProviderRegisterScreenState extends State<ProviderRegisterScreen> {
                   width: 18.w,
                   height: 18.w,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: [AppTheme.goldAccent, AppTheme.goldLight],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,

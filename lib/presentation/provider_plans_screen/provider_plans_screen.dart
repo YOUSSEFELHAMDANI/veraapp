@@ -396,7 +396,7 @@ class _ProviderPlansScreenState extends State<ProviderPlansScreen>
             Container(
               width: 16.w,
               height: 16.w,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppTheme.goldLight,
                 shape: BoxShape.circle,
               ),

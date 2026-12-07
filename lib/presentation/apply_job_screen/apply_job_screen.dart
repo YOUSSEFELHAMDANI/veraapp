@@ -658,7 +658,7 @@ class _ApplyJobScreenState extends State<ApplyJobScreen> with AuthGuard {
           SizedBox(height: 4.h),
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppTheme.primaryPinkLight,
               shape: BoxShape.circle,
             ),

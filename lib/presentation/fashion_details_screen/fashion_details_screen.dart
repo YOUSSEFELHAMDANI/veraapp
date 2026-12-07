@@ -1040,7 +1040,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
                   icon: Icons.chat_rounded,
                   label: 'WhatsApp',
                   color: const Color(0xFF25D366),
-                  bgColor: const Color(0xFFE8FFF1),
+                  bgColor: AppTheme.tintGreen,
                 ),
                 const SizedBox(width: 10),
                 _shareButton(

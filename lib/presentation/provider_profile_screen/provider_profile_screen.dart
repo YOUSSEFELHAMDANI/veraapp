@@ -99,7 +99,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen>
     final combos = <List<Color>>[
       [AppTheme.goldAccent, AppTheme.goldLight],
       [AppTheme.primaryPink, AppTheme.fashionBg],
-      [const Color(0xFF8FD9F7), const Color(0xFFE0F5FD)],
+      [const Color(0xFF8FD9F7), AppTheme.tintBlueSoft],
     ];
     final icons = <IconData>[
       Icons.star_outline_rounded,
@@ -555,9 +555,9 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen>
       child: Container(
         padding: EdgeInsets.all(3.5.w),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFFF7F5FF), Color(0xFFEDEAFF)]),
+          gradient: LinearGradient(colors: [AppTheme.tintLavender, AppTheme.tintLavender]),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFDCD5FF)),
+          border: Border.all(color: AppTheme.borderLight),
         ),
         child: Row(children: [
           Container(width: 12.w, height: 12.w, decoration: BoxDecoration(color: const Color(0xFF635BFF).withValues(alpha: .13), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF635BFF))),
@@ -583,7 +583,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen>
         'value': '${_user?.bookingsCount ?? 0}',
         'icon': Icons.calendar_today_outlined,
         'color': const Color(0xFF8FD9F7),
-        'bg': const Color(0xFFE0F5FD),
+        'bg': AppTheme.tintBlueSoft,
       },
       {
         'label': l10n.points,
@@ -746,7 +746,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen>
         label: l10n.t('myOrders'),
         route: AppRoutes.providerOrdersScreen,
         color: const Color(0xFF8FD9F7),
-        bg: const Color(0xFFE0F5FD),
+        bg: AppTheme.tintBlueSoft,
       ),
       _MenuItem(
         icon: Icons.campaign_outlined,
@@ -1067,7 +1067,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen>
     final connected = status['connected'] == true;
     final incomplete = status['status'] == 'onboarding_incomplete' || status['status'] == 'onboarding_started';
     return RefreshIndicator(onRefresh: _loadStripeStatus, child: ListView(padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h), children: [
-      Container(padding: EdgeInsets.all(5.w), decoration: BoxDecoration(color: const Color(0xFFF6F4FF), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE4DFFF))), child: Row(children: [Container(width: 13.w, height: 13.w, decoration: BoxDecoration(color: const Color(0xFF635BFF).withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF635BFF))), SizedBox(width: 3.w), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Stripe Connect', style: GoogleFonts.cairo(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppTheme.charcoal)), Text('استلم أرباحك مباشرة في حسابك البنكي بأمان عبر Stripe.', style: GoogleFonts.cairo(fontSize: 10.5.sp, color: AppTheme.grayText))]))])),
+      Container(padding: EdgeInsets.all(5.w), decoration: BoxDecoration(color: AppTheme.tintLavender, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppTheme.borderLight)), child: Row(children: [Container(width: 13.w, height: 13.w, decoration: BoxDecoration(color: const Color(0xFF635BFF).withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF635BFF))), SizedBox(width: 3.w), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Stripe Connect', style: GoogleFonts.cairo(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppTheme.charcoal)), Text('استلم أرباحك مباشرة في حسابك البنكي بأمان عبر Stripe.', style: GoogleFonts.cairo(fontSize: 10.5.sp, color: AppTheme.grayText))]))])),
       SizedBox(height: 2.h),
       if (_stripeLoading) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: Color(0xFF635BFF)))) else if (connected) ...[
         _stripeInfoCard('الحالة', 'الحساب مرتبط وجاهز لاستلام الدفعات', Icons.verified_outlined, AppTheme.success),

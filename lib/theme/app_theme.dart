@@ -40,10 +40,10 @@ class AppTheme {
 
   // ── Brand Colors ──────────────────────────────────────────────
   static const Color primaryPink = Color(0xFFEFA9B8);
-  static const Color primaryPinkLight = Color(0xFFF6D9E4);
+  static Color get primaryPinkLight => _isDark ? const Color(0xFF3A2A31) : const Color(0xFFF6D9E4);
   static const Color primaryPinkDark = Color(0xFFD898AA);
   static const Color goldAccent = Color(0xFFC8A96A);
-  static const Color goldLight = Color(0xFFE8D5A3);
+  static Color get goldLight => _isDark ? const Color(0xFF3A3327) : const Color(0xFFE8D5A3);
 
   // ── Backgrounds ────────────────────────────────────────────────
   // Adaptive: return the dark value when the app is in dark mode.
@@ -186,11 +186,17 @@ class AppTheme {
   static const Color info = Color(0xFF5DADE2);
 
   // ── Gradients ──────────────────────────────────────────────────
-  static const LinearGradient splashGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFF7DDE4), Color(0xFFFFF6EC), Color(0xFFE9C99A)],
-  );
+  static LinearGradient get splashGradient => _isDark
+      ? const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2A1F25), Color(0xFF1C1C20), Color(0xFF3A3022)],
+        )
+      : const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF7DDE4), Color(0xFFFFF6EC), Color(0xFFE9C99A)],
+        );
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -198,11 +204,17 @@ class AppTheme {
     colors: [Color(0xFFEFA9B8), Color(0xFFC8A96A)],
   );
 
-  static const LinearGradient aiGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFF5D8E4), Color(0xFF8FD9F7)],
-  );
+  static LinearGradient get aiGradient => _isDark
+      ? const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3A2A31), Color(0xFF1E3440)],
+        )
+      : const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF5D8E4), Color(0xFF8FD9F7)],
+        );
 
   // ── Fixed foregrounds for always-light surfaces ────────────────
   // Gradients and white tiles stay light in Dark Mode, so content placed on
@@ -210,6 +222,11 @@ class AppTheme {
   static const Color onLightSurface = Color(0xFF202024);
   static const Color onLightSurfaceMuted = Color(0xFF4A4A54);
   static const Color lightSurfaceTile = Color(0xFFFFFFFF);
+
+  /// Text placed on gradients that adapt to the theme (light in Light Mode,
+  /// dark in Dark Mode). Use these instead of fixed light/dark tokens there.
+  static Color get onGradient => _isDark ? _onDark : onLightSurface;
+  static Color get onGradientMuted => _isDark ? _onDarkMuted : onLightSurfaceMuted;
 
   // ── Light Theme ────────────────────────────────────────────────
   static ThemeData get lightTheme => ThemeData(
@@ -424,7 +441,7 @@ class AppTheme {
         TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
       },
     ),
-    colorScheme: const ColorScheme.dark(
+    colorScheme: ColorScheme.dark(
       primary: primaryPink,
       onPrimary: Colors.white,
       primaryContainer: Color(0xFF6B3040),

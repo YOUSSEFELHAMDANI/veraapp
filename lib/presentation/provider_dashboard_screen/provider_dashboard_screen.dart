@@ -656,7 +656,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen>
         value: '${_stats?.totalBookings ?? 0}',
         icon: Icons.calendar_today_outlined,
         color: const Color(0xFF8FD9F7),
-        bgColor: const Color(0xFFE0F5FD),
+        bgColor: AppTheme.tintBlueSoft,
       ),
       _StatItem(
         label: l10n.t('revenue'),

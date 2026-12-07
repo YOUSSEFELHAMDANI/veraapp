@@ -300,7 +300,7 @@ class _OtpScreenState extends State<OtpScreen> {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppTheme.goldLight,
                 shape: BoxShape.circle,
               ),
