@@ -18,7 +18,7 @@ class VeraProductCard extends StatefulWidget {
   static const double imageAspect = 3 / 2;
 
   /// Worst-case text block height (title + rating + price) at 1.0 text scale.
-  static const double _textBlockBase = 130;
+  static const double _textBlockBase = 140;
 
   final String imageUrl;
   final String imageLabel;
@@ -120,6 +120,7 @@ class _VeraProductCardState extends State<VeraProductCard> {
         onTap: widget.onTap,
         child: Container(
           width: widget.width,
+          height: VeraProductCard.cardHeight(context, widget.width),
           decoration: BoxDecoration(
             color: c.surface,
             borderRadius: BorderRadius.circular(16),
@@ -148,15 +149,12 @@ class _VeraProductCardState extends State<VeraProductCard> {
                   children: [
                     Positioned.fill(
                       child: widget.imageUrl.isNotEmpty
-                          ? Container(
-                              color: c.surface,
-                              child: CustomImageWidget(
-                                imageUrl: widget.imageUrl,
-                                width: widget.width,
-                                height: imageHeight,
-                                fit: BoxFit.contain,
-                                semanticLabel: widget.imageLabel,
-                              ),
+                          ? CustomImageWidget(
+                              imageUrl: widget.imageUrl,
+                              width: widget.width,
+                              height: imageHeight,
+                              fit: BoxFit.cover,
+                              semanticLabel: widget.imageLabel,
                             )
                           : Container(
                               color: c.border,
@@ -247,47 +245,45 @@ class _VeraProductCardState extends State<VeraProductCard> {
                       ),
                       const SizedBox(height: 5),
                     ],
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 34),
-                      child: Text(
-                        widget.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.cairo(
-                          fontSize: 13,
-                          height: 1.3,
-                          fontWeight: FontWeight.w700,
-                          color: c.textPrimary,
-                        ),
+                    Text(
+                      widget.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: c.textPrimary,
                       ),
                     ),
-                    SizedBox(
+                    if (showRating) ...[
+                      const SizedBox(height: 4),
+                      SizedBox(
                       height: 18 * scale,
-                      child: showRating
-                          ? Row(
-                              children: [
-                                const Icon(
-                                  Icons.star_rounded,
-                                  size: 13,
-                                  color: Color(0xFFFFC107),
-                                ),
-                                const SizedBox(width: 3),
-                                Flexible(
-                                  child: Text(
-                                    '${widget.rating.toStringAsFixed(1)}$reviewCount',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 11,
-                                      color: c.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : const SizedBox.shrink(),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 13,
+                            color: Color(0xFFFFC107),
+                          ),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(
+                              '${widget.rating.toStringAsFixed(1)}$reviewCount',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: c.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    ],
+                    const SizedBox(height: 6),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [

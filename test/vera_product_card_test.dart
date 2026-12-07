@@ -98,18 +98,15 @@ void main() {
     expect(find.text('4.5 (0)'), findsNothing);
   });
 
-  testWidgets('prices align across cards with and without a rating or two-line title', (tester) async {
+  testWidgets('price sits directly under the text with no reserved gap', (tester) async {
     await tester.pumpWidget(_app(children: [
       _card(title: 'Short', reviews: 0),
-      _card(title: _longArabic, reviews: 8),
     ]));
     await tester.pumpAndSettle();
-    final prices = find.text('AED 75');
-    expect(prices, findsNWidgets(2));
-    final cards = find.byType(VeraProductCard);
-    final offset1 = tester.getTopLeft(prices.at(0)).dy - tester.getTopLeft(cards.at(0)).dy;
-    final offset2 = tester.getTopLeft(prices.at(1)).dy - tester.getTopLeft(cards.at(1)).dy;
-    expect((offset1 - offset2).abs(), lessThan(0.5));
+    final title = find.text('Short');
+    final price = find.text('AED 75');
+    final gap = tester.getTopLeft(price).dy - tester.getBottomLeft(title).dy;
+    expect(gap, lessThan(12));
   });
 
   testWidgets('discount shows the struck-through reference price', (tester) async {

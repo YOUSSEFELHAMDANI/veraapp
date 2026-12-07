@@ -275,7 +275,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
               imageUrl: images.isEmpty ? null : images[index],
               width: double.infinity,
               height: galleryH,
-              fit: BoxFit.contain,
+              fit: BoxFit.cover,
               semanticLabel: images.isEmpty
                   ? l10n.t('productImageCount',
                       args: {'current': '0', 'total': '0'})
@@ -401,12 +401,12 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
 
     return Column(
       children: [
+        topBar,
         SizedBox(
           height: galleryH,
           child: Stack(
             children: [
               pager,
-              topBar,
               counter,
               ...arrows,
             ],
