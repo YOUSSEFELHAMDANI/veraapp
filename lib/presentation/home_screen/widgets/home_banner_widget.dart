@@ -256,25 +256,28 @@ class _BannerCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
+            // Brand background behind the image so any letterboxing stays on-brand.
             Positioned.fill(
-              child: hasImage
-                  ? CustomImageWidget(
-                      imageUrl: banner.imageUrl,
-                      width: double.infinity,
-                      height: 160,
-                      fit: BoxFit.cover,
-                      semanticLabel: l10n.bannerSemanticLabel(banner.title),
-                    )
-                  : Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [banner.bgColor, banner.bgColor.withAlpha(170)],
-                        ),
-                      ),
-                    ),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [banner.bgColor, banner.bgColor.withAlpha(170)],
+                  ),
+                ),
+              ),
             ),
+            if (hasImage)
+              Positioned.fill(
+                child: CustomImageWidget(
+                  imageUrl: banner.imageUrl,
+                  width: double.infinity,
+                  height: 160,
+                  fit: BoxFit.contain,
+                  semanticLabel: l10n.bannerSemanticLabel(banner.title),
+                ),
+              ),
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
