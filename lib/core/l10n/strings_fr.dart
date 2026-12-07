@@ -1,5 +1,7 @@
 // Traductions françaises. Clés stables identiques aux autres langues.
 const Map<String, String> stringsFr = {
+  'listening': 'Écoute en cours…',
+  'speakSearchQuery': 'Dites ce que vous cherchez',
   'categoryLabel': 'Catégorie',
   'priceRange': 'Fourchette de prix',
   'minimumRating': 'Note minimale',

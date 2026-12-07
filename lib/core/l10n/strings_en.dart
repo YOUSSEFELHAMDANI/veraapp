@@ -1,5 +1,7 @@
 // Generated seed: English strings. Keys are stable identifiers.
 const Map<String, String> stringsEn = {
+  'listening': 'Listening…',
+  'speakSearchQuery': 'Speak your search',
   'categoryLabel': 'Category',
   'priceRange': 'Price range',
   'minimumRating': 'Minimum rating',

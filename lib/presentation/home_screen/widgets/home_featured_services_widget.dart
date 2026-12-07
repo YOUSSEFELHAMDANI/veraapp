@@ -116,7 +116,7 @@ class _HomeFeaturedServicesWidgetState
               ),
               const SizedBox(width: 12),
               GestureDetector(
-                onTap: () => context.push(AppRoutes.searchScreen),
+                onTap: () => context.push(AppRoutes.fashionHubScreen),
                 child: Text(
                   l10n.seeAll,
                   style: GoogleFonts.cairo(

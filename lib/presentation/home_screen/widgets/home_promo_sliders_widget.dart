@@ -16,7 +16,7 @@ class HomeBestSellersWidget extends StatelessWidget {
     return _ApiPromoSection(
       title: l10n.bestSellers,
       badge: l10n.bestSeller,
-      seeAllRoute: AppRoutes.salonsScreen,
+      seeAllRoute: AppRoutes.fashionHubScreen,
       loader: VeraApiService.instance.fetchBestSellers,
     );
   }
@@ -33,7 +33,7 @@ class HomeMostViewedWidget extends StatelessWidget {
     return _ApiPromoSection(
       title: l10n.mostViewed,
       badge: l10n.mostViewed,
-      seeAllRoute: AppRoutes.salonsScreen,
+      seeAllRoute: AppRoutes.searchScreen,
       loader: VeraApiService.instance.fetchMostViewed,
     );
   }
@@ -51,7 +51,7 @@ class HomeRecommendationsWidget extends StatelessWidget {
     return _ApiPromoSection(
       title: l10n.recommendedForYou,
       badge: l10n.forYou,
-      seeAllRoute: AppRoutes.salonsScreen,
+      seeAllRoute: AppRoutes.searchScreen,
       loader: () async {
         final services = await VeraApiService.instance.fetchServices();
         final List<Map<String, dynamic>> serviceMaps = services.map((s) => <String, dynamic>{

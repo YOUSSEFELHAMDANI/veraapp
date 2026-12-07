@@ -26,6 +26,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
   Future<void> _openVoiceSearch() async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       isDismissible: true,
@@ -42,6 +43,7 @@ class _SmartSearchCardState extends ConsumerState<SmartSearchCard> {
     if (_isPicking) return;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (sheetContext) => ImageSourceSheet(

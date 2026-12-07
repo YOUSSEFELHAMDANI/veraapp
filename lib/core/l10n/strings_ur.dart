@@ -1,5 +1,7 @@
 // اردو تراجم۔ کلیدیں دوسری زبانوں جیسی ہی مستحکم ہیں۔
 const Map<String, String> stringsUr = {
+  'listening': 'سن رہا ہوں…',
+  'speakSearchQuery': 'اپنی تلاش بولیں',
   'categoryLabel': 'زمرہ',
   'priceRange': 'قیمت کی حد',
   'minimumRating': 'کم از کم درجہ بندی',

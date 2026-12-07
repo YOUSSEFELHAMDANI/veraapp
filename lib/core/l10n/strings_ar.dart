@@ -1,5 +1,7 @@
 // Generated seed: Arabic strings. Keys are stable identifiers.
 const Map<String, String> stringsAr = {
+  'listening': 'جارٍ الاستماع…',
+  'speakSearchQuery': 'قل ما تبحث عنه',
   'categoryLabel': 'الفئة',
   'priceRange': 'نطاق السعر',
   'minimumRating': 'أدنى تقييم',

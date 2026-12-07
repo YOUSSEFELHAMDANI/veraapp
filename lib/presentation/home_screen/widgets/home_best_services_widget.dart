@@ -123,7 +123,7 @@ class _HomeBestServicesWidgetState extends State<HomeBestServicesWidget> {
               ),
               const SizedBox(width: 12),
               GestureDetector(
-                onTap: () => context.push(AppRoutes.salonsScreen),
+                onTap: () => context.push(AppRoutes.searchScreen),
                 child: Text(
                   l10n.seeAll,
                   style: GoogleFonts.cairo(
