@@ -132,7 +132,7 @@ class _HomeFeaturedServicesWidgetState
         SizedBox(
           // The card content includes translated labels whose font metrics
           // can be taller than the English fallback.
-          height: VeraProductCard.sectionHeight(context),
+          height: VeraProductCard.sectionHeight(context) + 8,
           child: _isLoading
               ? _buildLoadingShimmer()
               : _services.isEmpty
@@ -146,7 +146,7 @@ class _HomeFeaturedServicesWidgetState
   Widget _buildLoadingShimmer() {
     return ListView.builder(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       itemCount: 3,
       itemBuilder: (_, __) => Container(
         width: VeraProductCard.sectionWidth(context),
@@ -162,7 +162,7 @@ class _HomeFeaturedServicesWidgetState
   Widget _buildApiList() {
     return ListView.builder(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       itemCount: _services.length,
       itemBuilder: (context, i) {
         final s = _services[i];

@@ -137,11 +137,11 @@ class _HomeBestServicesWidgetState extends State<HomeBestServicesWidget> {
           ),
         ),
         SizedBox(
-          height: VeraProductCard.cardHeight(context, cardWidth),
+          height: VeraProductCard.cardHeight(context, cardWidth) + 8,
           child: _isLoading
               ? ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                   itemCount: 3,
                   itemBuilder: (_, __) => Container(
                     width: cardWidth,
@@ -154,7 +154,7 @@ class _HomeBestServicesWidgetState extends State<HomeBestServicesWidget> {
                 )
               : ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                   itemCount: _services.length,
                   itemBuilder: (context, i) {
                     final s = _services[i];

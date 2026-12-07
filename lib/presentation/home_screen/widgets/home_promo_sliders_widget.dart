@@ -222,11 +222,11 @@ class _ApiPromoSectionState extends State<_ApiPromoSection> {
           ),
         ),
         SizedBox(
-          height: VeraProductCard.sectionHeight(context),
+          height: VeraProductCard.sectionHeight(context) + 8,
           child: _isLoading
               ? ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                   itemCount: 3,
                   itemBuilder: (_, __) => Container(
                     width: VeraProductCard.sectionWidth(context),
@@ -239,7 +239,7 @@ class _ApiPromoSectionState extends State<_ApiPromoSection> {
                 )
               : ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                   itemCount: _items.length,
                   itemBuilder: (context, i) =>
                       _PromoCard(item: _items[i]),

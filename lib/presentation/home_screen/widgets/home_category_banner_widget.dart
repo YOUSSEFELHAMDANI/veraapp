@@ -74,7 +74,7 @@ class _HomeCategoryBannerWidgetState extends State<HomeCategoryBannerWidget> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 150,
+          height: 120,
           child: PageView.builder(
             controller: _controller,
             itemCount: _banners.length,
@@ -99,7 +99,7 @@ class _HomeCategoryBannerWidgetState extends State<HomeCategoryBannerWidget> {
                   clipBehavior: Clip.antiAlias,
                   child: Image.network(
                     banner.imageUrl,
-                    fit: BoxFit.cover,
+                    fit: BoxFit.contain,
                     width: double.infinity,
                     errorBuilder: (_, __, ___) => Container(
                       color: Theme.of(context).colorScheme.surface,
