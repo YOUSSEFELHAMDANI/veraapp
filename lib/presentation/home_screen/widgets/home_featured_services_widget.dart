@@ -1,6 +1,7 @@
 import '../../../core/app_export.dart';
 import '../../../core/app_localizations.dart';
 import '../../../routes/app_routes.dart';
+import '../../../widgets/vera_product_card.dart';
 import '../../../services/vera_api_service.dart';
 
 class HomeFeaturedServicesWidget extends StatefulWidget {
@@ -106,7 +107,7 @@ class _HomeFeaturedServicesWidgetState
         SizedBox(
           // The card content includes translated labels whose font metrics
           // can be taller than the English fallback.
-          height: 236,
+          height: VeraProductCard.sectionHeight(context),
           child: _isLoading
               ? _buildLoadingShimmer()
               : _services.isEmpty
@@ -123,7 +124,7 @@ class _HomeFeaturedServicesWidgetState
       padding: const EdgeInsets.symmetric(horizontal: 20),
       itemCount: 3,
       itemBuilder: (_, __) => Container(
-        width: 180,
+        width: VeraProductCard.sectionWidth(context),
         margin: const EdgeInsets.only(right: 12),
         decoration: BoxDecoration(
           color: AppTheme.borderLight,
@@ -201,118 +202,18 @@ class _ServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return GestureDetector(
-      onTap: () => context.push(_routeForCategory(), extra: cardData),
-      child: Container(
-        width: 180,
-        margin: const EdgeInsets.only(right: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.borderLight),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(13),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(16),
-              ),
-              child: imageUrl.isNotEmpty
-                  ? CustomImageWidget(
-                      imageUrl: imageUrl,
-                      width: 180,
-                      height: 110,
-                      fit: BoxFit.cover,
-                      semanticLabel: l10n.serviceImageLabel(name),
-                    )
-                  : Container(
-                      width: 180,
-                      height: 110,
-                      color: categoryColor.withAlpha(60),
-                      child: Icon(
-                        Icons.image_outlined,
-                        color: categoryColor,
-                        size: 32,
-                      ),
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: categoryColor.withAlpha(38),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: Text(
-                      category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.cairo(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: categoryColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    name,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.charcoal,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.star_rounded,
-                        size: 12,
-                        color: Color(0xFFFFC107),
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '$rating ($reviews)',
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          color: AppTheme.grayText,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.localizePrice(price),
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryPinkDark,
-                      fontFeatures: [const FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 12),
+      child: VeraProductCard(
+        imageUrl: imageUrl,
+        imageLabel: l10n.serviceImageLabel(name),
+        category: category,
+        title: name,
+        rating: rating,
+        reviews: reviews,
+        price: l10n.localizePrice(price),
+        width: VeraProductCard.sectionWidth(context),
+        onTap: () => context.push(_routeForCategory(), extra: cardData),
       ),
     );
   }

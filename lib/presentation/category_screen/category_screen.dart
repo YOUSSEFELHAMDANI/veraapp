@@ -10,6 +10,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/custom_image_widget.dart';
 import '../../widgets/marketplace_app_bar.dart';
 import '../../widgets/skeleton_box.dart';
+import '../../widgets/vera_product_card.dart';
 import '../../routes/app_routes.dart';
 import '../../providers/cart_provider.dart';
 import '../../services/vera_api_service.dart';
@@ -2112,9 +2113,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              childAspectRatio: 0.72,
+              childAspectRatio: VeraProductCard.gridAspectRatio(
+                context,
+                _gridTileWidth(context),
+              ),
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
             ),
@@ -2316,178 +2320,41 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     );
   }
 
+  double _gridTileWidth(BuildContext context) {
+    return (MediaQuery.sizeOf(context).width - 8.w - 12) / 2;
+  }
+
   Widget _buildGridCard(Map<String, dynamic> p) {
     final l10n = AppLocalizations.of(context);
-    return GestureDetector(
+    final isSaved = p['isSaved'] as bool;
+    final hasDiscount = p['price'] != p['originalPrice'];
+    return VeraProductCard(
+      imageUrl: p['image'] as String,
+      imageLabel: l10n.productPhotoLabel(p['title'] as String),
+      badge: p['badge'] as String?,
+      category: p['brand'] as String? ?? '',
+      title: p['title'] as String,
+      rating: (p['rating'] as num?)?.toDouble() ?? 0,
+      reviews: (p['reviews'] as num?)?.toInt() ?? 0,
+      price: l10n.localizePrice(p['price'] as String),
+      originalPrice: hasDiscount
+          ? l10n.localizePrice(p['originalPrice'] as String)
+          : null,
+      width: _gridTileWidth(context),
       onTap: () => context.push(_cfg.detailRoute, extra: p),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceLight,
-          borderRadius: BorderRadius.circular(16.0),
-          border: Border.all(color: AppTheme.borderLight),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CustomImageWidget(
-                      imageUrl: p['image'] as String,
-                      fit: BoxFit.cover,
-                      semanticLabel:
-                          l10n.productPhotoLabel(p['title'] as String),
-                    ),
-                    PositionedDirectional(
-                      top: 8,
-                      start: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Color(p['badgeColor'] as int),
-                          borderRadius: BorderRadius.circular(20.0),
-                        ),
-                        child: Text(
-                          p['badge'] as String,
-                          style: GoogleFonts.cairo(
-                            fontSize: 9.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                    PositionedDirectional(
-                      top: 8,
-                      end: 8,
-                      child: GestureDetector(
-                        onTap: () => setState(
-                          () => p['isSaved'] = !(p['isSaved'] as bool),
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(230),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            (p['isSaved'] as bool)
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 16,
-                            color: (p['isSaved'] as bool)
-                                ? AppTheme.primaryPinkDark
-                                : AppTheme.grayText,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    p['title'] as String,
-                    style: GoogleFonts.cairo(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.charcoal,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    p['brand'] as String,
-                    style: GoogleFonts.cairo(
-                      fontSize: 10.sp,
-                      color: AppTheme.grayText,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          l10n.localizePrice(p['price'] as String),
-                          style: GoogleFonts.cairo(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.charcoal,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      if (p['price'] != p['originalPrice'])
-                        Flexible(
-                          child: Text(
-                            l10n.localizePrice(p['originalPrice'] as String),
-                            style: GoogleFonts.cairo(
-                              fontSize: 10.sp,
-                              color: AppTheme.grayText,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.star_rounded,
-                        size: 12,
-                        color: Color(0xFFFFB547),
-                      ),
-                      const SizedBox(width: 2),
-                      Flexible(
-                        child: Text(
-                          '${p['rating']}',
-                          style: GoogleFonts.cairo(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.charcoal,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          ' (${p['reviews']})',
-                          style: GoogleFonts.cairo(
-                            fontSize: 10.sp,
-                            color: AppTheme.grayText,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+      overlayEnd: GestureDetector(
+        onTap: () => setState(() => p['isSaved'] = !isSaved),
+        child: Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Colors.white.withAlpha(230),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            isSaved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            size: 16,
+            color: isSaved ? AppTheme.primaryPinkDark : AppTheme.grayText,
+          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import '../../../core/app_export.dart';
 import '../../../core/app_localizations.dart';
 import '../../../core/user_interest_tracker.dart';
 import '../../../routes/app_routes.dart';
+import '../../../widgets/vera_product_card.dart';
 import '../../../services/vera_api_service.dart';
 
 // ─── Best Sellers Slider ───────────────────────────────────────────────────
@@ -221,14 +222,14 @@ class _ApiPromoSectionState extends State<_ApiPromoSection> {
           ),
         ),
         SizedBox(
-          height: 236,
+          height: VeraProductCard.sectionHeight(context),
           child: _isLoading
               ? ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: 3,
                   itemBuilder: (_, __) => Container(
-                    width: 180,
+                    width: VeraProductCard.sectionWidth(context),
                     margin: const EdgeInsets.only(right: 12),
                     decoration: BoxDecoration(
                       color: AppTheme.borderLight,
@@ -263,178 +264,46 @@ class _PromoCard extends StatelessWidget {
 
   const _PromoCard({required this.item});
 
-  String _routeForCategory() {
-    final cat = '${item.cardData['categorySlug'] ?? ''} ${item.cardData['listing_type'] ?? ''} ${item.category}'.toLowerCase();
-    if (cat.contains('real-estate') || cat.contains('real estate') || cat.contains('property') || cat.contains('عقار')) {
-      return AppRoutes.realEstateDetailsScreen;
-    } else if (cat.contains('fashion') || cat.contains('clothing')) {
-      return AppRoutes.fashionDetailsScreen;
-    } else if (cat.contains('clinic') || cat.contains('medical')) {
-      return AppRoutes.clinicDetailsScreen;
-    } else if (cat.contains('salon') || cat.contains('beauty')) {
-      return AppRoutes.salonDetailsScreen;
-    } else if (cat.contains('gym') ||
-        cat.contains('fitness') ||
-        cat.contains('sport')) {
-      return AppRoutes.gymSportsDetailsScreen;
-    } else if (cat.contains('job') || cat.contains('career')) {
-      return AppRoutes.jobDetailsScreen;
-    }
-    return AppRoutes.clinicDetailsScreen;
-  }
-
+  String _routeForCategory() {
+    final cat = '${item.cardData['categorySlug'] ?? ''} ${item.cardData['listing_type'] ?? ''} ${item.category}'.toLowerCase();
+    if (cat.contains('real-estate') || cat.contains('real estate') || cat.contains('property') || cat.contains('عقار')) {
+      return AppRoutes.realEstateDetailsScreen;
+    } else if (cat.contains('fashion') || cat.contains('clothing')) {
+      return AppRoutes.fashionDetailsScreen;
+    } else if (cat.contains('clinic') || cat.contains('medical')) {
+      return AppRoutes.clinicDetailsScreen;
+    } else if (cat.contains('salon') || cat.contains('beauty')) {
+      return AppRoutes.salonDetailsScreen;
+    } else if (cat.contains('gym') ||
+        cat.contains('fitness') ||
+        cat.contains('sport')) {
+      return AppRoutes.gymSportsDetailsScreen;
+    } else if (cat.contains('job') || cat.contains('career')) {
+      return AppRoutes.jobDetailsScreen;
+    }
+    return AppRoutes.clinicDetailsScreen;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final categoryText =
-        item.category.isNotEmpty ? item.category : l10n.services;
-    return GestureDetector(
-      onTap: () => context.push(_routeForCategory(), extra: item.cardData),
-      child: Container(
-        width: 180,
-        margin: const EdgeInsets.only(right: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.borderLight),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(13),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(16),
-                  ),
-                  child: item.imageUrl.isNotEmpty
-                      ? CustomImageWidget(
-                          imageUrl: item.imageUrl,
-                          width: 180,
-                          height: 110,
-                          fit: BoxFit.cover,
-                          semanticLabel: l10n.serviceImageLabel(item.name),
-                        )
-                      : Container(
-                          width: 180,
-                          height: 110,
-                          color: item.categoryColor.withAlpha(60),
-                          child: Icon(
-                            Icons.image_outlined,
-                            color: item.categoryColor,
-                            size: 32,
-                          ),
-                        ),
-                ),
-                PositionedDirectional(
-                  top: 8,
-                  start: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withAlpha(153),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: Text(
-                      item.badge,
-                      style: GoogleFonts.cairo(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: item.categoryColor.withAlpha(38),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: Text(
-                      categoryText,
-                      style: GoogleFonts.cairo(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: item.categoryColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.name,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.charcoal,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.star_rounded,
-                        size: 12,
-                        color: Color(0xFFFFC107),
-                      ),
-                      const SizedBox(width: 2),
-                      Flexible(
-                        child: Text(
-                          '${item.rating} (${item.reviews})',
-                          style: GoogleFonts.cairo(
-                            fontSize: 11,
-                            color: AppTheme.grayText,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.localizePrice(item.price),
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryPinkDark,
-                      fontFeatures: [const FontFeature.tabularFigures()],
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 12),
+      child: VeraProductCard(
+        imageUrl: item.imageUrl,
+        imageLabel: l10n.serviceImageLabel(item.name),
+        badge: item.badge,
+        category: item.category.isNotEmpty ? item.category : l10n.services,
+        title: item.name,
+        rating: item.rating,
+        reviews: item.reviews,
+        price: l10n.localizePrice(item.price),
+        width: VeraProductCard.sectionWidth(context),
+        onTap: () => context.push(_routeForCategory(), extra: item.cardData),
       ),
     );
   }
 }
-
-// ─── Data Model ───────────────────────────────────────────────────────────
 
 class _PromoItem {
   final String name;
