@@ -208,27 +208,6 @@ class _VeraProductCardState extends State<VeraProductCard> {
                             _fav ? 'Remove from favorites' : 'Add to favorites',
                       ),
                     ),
-                    // Quick add-to-cart, bottom-end.
-                    PositionedDirectional(
-                      bottom: 8,
-                      end: 8,
-                      child: _IconButton(
-                        onTap: () {
-                          if (widget.onAddToCart != null) {
-                            widget.onAddToCart!.call();
-                          } else {
-                            widget.onTap();
-                          }
-                        },
-                        backgroundColor: AppTheme.primaryPink,
-                        icon: const Icon(
-                          Icons.add_shopping_cart_rounded,
-                          size: 16,
-                          color: Colors.white,
-                        ),
-                        semanticsLabel: 'Add to cart',
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -279,6 +258,7 @@ class _VeraProductCardState extends State<VeraProductCard> {
                     ),
                     const SizedBox(height: 4),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Flexible(
                           child: Text(
@@ -308,6 +288,38 @@ class _VeraProductCardState extends State<VeraProductCard> {
                             ),
                           ),
                         ],
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: () {
+                            if (widget.onAddToCart != null) {
+                              widget.onAddToCart!.call();
+                            } else {
+                              widget.onTap();
+                            }
+                          },
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryPink,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withAlpha(40),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.add_shopping_cart_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ],

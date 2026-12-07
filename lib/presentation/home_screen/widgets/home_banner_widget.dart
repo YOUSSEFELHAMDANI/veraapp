@@ -239,69 +239,95 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Text follows the banner's own background, never the theme, so it stays
-    // readable in both Light and Dark Mode.
-    final onBanner =
-        ThemeData.estimateBrightnessForColor(banner.bgColor) == Brightness.dark
-            ? Colors.white
-            : AppTheme.onLightSurface;
+    final hasImage = banner.imageUrl.isNotEmpty;
     return GestureDetector(
       onTap: () => context.push(_routeForBanner()),
       child: Container(
         decoration: BoxDecoration(
-          color: banner.bgColor,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: banner.bgColor.withAlpha(102),
-              blurRadius: 20,
+              color: banner.bgColor.withAlpha(70),
+              blurRadius: 22,
               offset: const Offset(0, 8),
             ),
           ],
         ),
-        child: Row(
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
           children: [
-            // Text content left
-            Expanded(
-              flex: 55,
+            Positioned.fill(
+              child: hasImage
+                  ? CustomImageWidget(
+                      imageUrl: banner.imageUrl,
+                      width: double.infinity,
+                      height: 160,
+                      fit: BoxFit.cover,
+                      semanticLabel: l10n.bannerSemanticLabel(banner.title),
+                    )
+                  : Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [banner.bgColor, banner.bgColor.withAlpha(170)],
+                        ),
+                      ),
+                    ),
+            ),
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.centerStart,
+                    end: AlignmentDirectional.centerEnd,
+                    colors: [
+                      Colors.black.withAlpha(175),
+                      Colors.black.withAlpha(60),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       banner.title,
                       style: GoogleFonts.cairo(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: onBanner,
-                        height: 1.25,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        height: 1.2,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 6),
                     Text(
                       banner.subtitle,
                       style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        color: onBanner.withAlpha(230),
+                        fontSize: 13,
+                        color: Colors.white.withAlpha(225),
                         height: 1.3,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                       decoration: BoxDecoration(
-                        color: AppTheme.lightSurfaceTile,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(100),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withAlpha(28),
+                            color: Colors.black.withAlpha(30),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -310,37 +336,14 @@ class _BannerCard extends StatelessWidget {
                       child: Text(
                         banner.ctaText,
                         style: GoogleFonts.cairo(
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.onLightSurface,
-                          letterSpacing: 0.2,
+                          color: AppTheme.primaryPinkDark,
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ),
-            // Image right
-            Expanded(
-              flex: 45,
-              child: ClipRRect(
-                borderRadius: const BorderRadiusDirectional.only(
-                  topEnd: Radius.circular(20),
-                  bottomEnd: Radius.circular(20),
-                ),
-                child: banner.imageUrl.isNotEmpty
-                    ? CustomImageWidget(
-                        imageUrl: banner.imageUrl,
-                        width: double.infinity,
-                        height: 160,
-                        fit: BoxFit.cover,
-                        semanticLabel: l10n.bannerSemanticLabel(banner.title),
-                      )
-                    : Container(
-                        height: 160,
-                        color: banner.bgColor.withAlpha(180),
-                      ),
               ),
             ),
           ],

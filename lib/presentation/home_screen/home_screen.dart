@@ -14,6 +14,7 @@ import './widgets/home_banner_widget.dart';
 import './widgets/home_search_bar_widget.dart';
 import './widgets/home_category_grid_widget.dart';
 import './widgets/home_featured_services_widget.dart';
+import './widgets/home_best_services_widget.dart';
 import './widgets/home_top_providers_widget.dart';
 import './widgets/home_promo_sliders_widget.dart';
 import './widgets/home_category_banner_widget.dart';
@@ -121,6 +122,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Featured services
             const SliverToBoxAdapter(
               child: Reveal(order: 5, child: HomeFeaturedServicesWidget()),
+            ),
+
+            // Best Services slider (services only, larger cards)
+            const SliverToBoxAdapter(
+              child: Reveal(order: 5, child: HomeBestServicesWidget()),
             ),
 
             // Best Sellers slider
