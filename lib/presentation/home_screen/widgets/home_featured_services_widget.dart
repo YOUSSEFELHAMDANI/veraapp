@@ -44,7 +44,8 @@ class _HomeFeaturedServicesWidgetState
 
   Future<void> _loadFeatured() async {
     try {
-      final listings = await VeraApiService.instance.fetchFeaturedListings();
+      final response = await VeraApiService.instance.fetchFeaturedListings();
+      final listings = response.where(_isProduct).toList();
       if (mounted && listings.isNotEmpty) {
         setState(() {
           _services = listings;
@@ -56,6 +57,30 @@ class _HomeFeaturedServicesWidgetState
     if (mounted) {
       setState(() => _isLoading = false);
     }
+  }
+
+  bool _isProduct(VeraListing item) {
+    final value =
+        '${item.type} ${item.listingType} ${item.category} ${item.categorySlug}'
+            .toLowerCase();
+    const serviceWords = [
+      'service',
+      'clinic',
+      'medical',
+      'salon',
+      'beauty',
+      'gym',
+      'fitness',
+      'sports',
+      'real-estate',
+      'property',
+      'job',
+      'career',
+      'خدمة',
+      'عيادة',
+      'صالون',
+    ];
+    return !serviceWords.any(value.contains);
   }
 
   Color _colorForCategory(String category) {

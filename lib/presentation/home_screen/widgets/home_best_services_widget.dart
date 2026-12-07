@@ -25,7 +25,8 @@ class _HomeBestServicesWidgetState extends State<HomeBestServicesWidget> {
 
   Future<void> _loadServices() async {
     try {
-      final services = await VeraApiService.instance.fetchServices();
+      final response = await VeraApiService.instance.fetchServices();
+      final services = response.where(_isActualService).toList();
       if (mounted && services.isNotEmpty) {
         setState(() {
           _services = services;
@@ -35,6 +36,27 @@ class _HomeBestServicesWidgetState extends State<HomeBestServicesWidget> {
       }
     } catch (_) {}
     if (mounted) setState(() => _isLoading = false);
+  }
+
+  bool _isActualService(VeraService service) {
+    final value =
+        '${service.category} ${service.categorySlug} '
+                '${service.listingType} ${service.jobType}'
+            .toLowerCase();
+    const productWords = [
+      'product',
+      'fashion',
+      'clothing',
+      'jewel',
+      'jewelry',
+      'watch',
+      'watches',
+      'accessor',
+      'منتج',
+      'مجوهرات',
+    ];
+    if (productWords.any(value.contains)) return false;
+    return true;
   }
 
   String _routeForCategory(VeraService s) {

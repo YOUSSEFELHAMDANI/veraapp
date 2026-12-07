@@ -18,7 +18,7 @@ class VeraProductCard extends StatefulWidget {
   static const double imageAspect = 3 / 2;
 
   /// Worst-case text block height (title + rating + price) at 1.0 text scale.
-  static const double _textBlockBase = 112;
+  static const double _textBlockBase = 130;
 
   final String imageUrl;
   final String imageLabel;
