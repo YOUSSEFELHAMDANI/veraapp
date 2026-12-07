@@ -58,6 +58,8 @@ const Map<String, String> stringsUr = {
   'goodAfternoon': 'دوپہر بخیر',
   'goodEvening': 'شام بخیر',
   'featuredServices': 'نمایاں خدمات',
+  'featuredProducts': 'ہماری منتخب مصنوعات',
+  'relatedProducts': 'متعلقہ مصنوعات',
   'topProviders': 'بہترین فراہم کنندگان',
   'categories': 'زمرہ جات',
   'searchHint': 'خدمات، فراہم کنندگان تلاش کریں...',

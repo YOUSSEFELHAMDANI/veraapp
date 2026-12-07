@@ -58,6 +58,8 @@ const Map<String, String> stringsFr = {
   'goodAfternoon': 'Bon après-midi',
   'goodEvening': 'Bonsoir',
   'featuredServices': 'Services en vedette',
+  'featuredProducts': 'Produits en vedette',
+  'relatedProducts': 'Produits similaires',
   'topProviders': 'Meilleurs prestataires',
   'categories': 'Catégories',
   'searchHint': 'Rechercher des services, prestataires...',

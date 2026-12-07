@@ -61,6 +61,8 @@ const Map<String, String> stringsEn = {
   'goodAfternoon': 'Good Afternoon',
   'goodEvening': 'Good Evening',
   'featuredServices': 'Featured Services',
+  'featuredProducts': 'Featured Products',
+  'relatedProducts': 'Related Products',
   'topProviders': 'Top Providers',
   'categories': 'Categories',
   'searchHint': 'Search services, providers...',

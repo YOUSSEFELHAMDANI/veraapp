@@ -79,7 +79,7 @@ class _HomeFeaturedServicesWidgetState
             children: [
               Flexible(
                 child: Text(
-                  l10n.featuredServices,
+                  l10n.featuredProducts,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.cairo(
@@ -91,7 +91,7 @@ class _HomeFeaturedServicesWidgetState
               ),
               const SizedBox(width: 12),
               GestureDetector(
-                onTap: () => context.push(AppRoutes.salonsScreen),
+                onTap: () => context.push(AppRoutes.searchScreen),
                 child: Text(
                   l10n.seeAll,
                   style: GoogleFonts.cairo(
@@ -213,6 +213,7 @@ class _ServiceCard extends StatelessWidget {
         reviews: reviews,
         price: l10n.localizePrice(price),
         width: VeraProductCard.sectionWidth(context),
+        featuredBorder: true,
         onTap: () => context.push(_routeForCategory(), extra: cardData),
       ),
     );

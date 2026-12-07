@@ -38,6 +38,8 @@ class VeraProductCard extends StatefulWidget {
   final VoidCallback? onAddToCart;
   final double width;
   final VoidCallback onTap;
+  /// Draws a gold border to mark the item as a premium / featured product.
+  final bool featuredBorder;
 
   const VeraProductCard({
     super.key,
@@ -56,6 +58,7 @@ class VeraProductCard extends StatefulWidget {
     this.isFavorite = false,
     this.onFavorite,
     this.onAddToCart,
+    this.featuredBorder = false,
   });
 
   @override
@@ -120,10 +123,15 @@ class _VeraProductCardState extends State<VeraProductCard> {
           decoration: BoxDecoration(
             color: c.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: c.border),
+            border: Border.all(
+              color: widget.featuredBorder ? AppTheme.goldAccent : c.border,
+              width: widget.featuredBorder ? 1.5 : 1,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withAlpha(isDark ? 40 : 13),
+                color: widget.featuredBorder
+                    ? AppTheme.goldAccent.withAlpha(isDark ? 70 : 55)
+                    : Colors.black.withAlpha(isDark ? 40 : 13),
                 blurRadius: 14,
                 offset: const Offset(0, 5),
               ),

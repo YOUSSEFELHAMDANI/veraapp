@@ -111,6 +111,8 @@ class AppLocalizations {
   String get goodAfternoon => t('goodAfternoon');
   String get goodEvening => t('goodEvening');
   String get featuredServices => t('featuredServices');
+  String get featuredProducts => t('featuredProducts');
+  String get relatedProducts => t('relatedProducts');
   String get topProviders => t('topProviders');
   String get categories => t('categories');
   String get searchHint => t('searchHint');

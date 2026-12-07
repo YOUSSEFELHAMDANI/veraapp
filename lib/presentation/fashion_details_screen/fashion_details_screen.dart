@@ -10,6 +10,7 @@ import '../../core/user_interest_tracker.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/custom_image_widget.dart';
 import '../../widgets/vera_expandable_description.dart';
+import '../../widgets/vera_product_card.dart';
 import '../../providers/cart_provider.dart';
 import '../../services/vera_api_service.dart';
 import '../../routes/app_routes.dart';
@@ -60,6 +61,9 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
 
   final List<Map<String, dynamic>> _ratingBreakdown = [];
 
+  final List<VeraListing> _related = [];
+  bool _relatedLoading = true;
+
   Map<String, dynamic> get _product {
     if (widget.productData != null) {
       final merged = Map<String, dynamic>.from(widget.productData!);
@@ -92,6 +96,123 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
     if (id.isNotEmpty) {
       _fetchDetails(id);
     }
+    _loadRelated();
+  }
+
+  Future<void> _loadRelated() async {
+    try {
+      final items = await VeraApiService.instance.fetchFeaturedListings();
+      if (!mounted) return;
+      final currentId = (_product['id']?.toString() ?? '').trim();
+      final currentTitle =
+          (_product['title']?.toString() ?? '').trim().toLowerCase();
+      final filtered = items.where((it) {
+        if (currentId.isNotEmpty && it.id?.toString() == currentId) {
+          return false;
+        }
+        if (currentTitle.isNotEmpty &&
+            (it.name ?? '').trim().toLowerCase() == currentTitle) {
+          return false;
+        }
+        return true;
+      }).take(8).toList();
+      if (mounted) {
+        setState(() {
+          _related.addAll(filtered);
+          _relatedLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _relatedLoading = false);
+    }
+  }
+
+  String _relatedRoute(VeraListing item) {
+    final card = item.toCardMap();
+    final cat =
+        '${item.category} ${card['categorySlug'] ?? ''} ${card['listing_type'] ?? ''}'
+            .toLowerCase();
+    if (cat.contains('real-estate') ||
+        cat.contains('real estate') ||
+        cat.contains('property') ||
+        cat.contains('عقار')) {
+      return AppRoutes.realEstateDetailsScreen;
+    } else if (cat.contains('clinic') || cat.contains('medical')) {
+      return AppRoutes.clinicDetailsScreen;
+    } else if (cat.contains('salon') || cat.contains('beauty')) {
+      return AppRoutes.salonDetailsScreen;
+    } else if (cat.contains('gym') ||
+        cat.contains('fitness') ||
+        cat.contains('sport')) {
+      return AppRoutes.gymSportsDetailsScreen;
+    } else if (cat.contains('job') || cat.contains('career')) {
+      return AppRoutes.jobDetailsScreen;
+    }
+    return AppRoutes.fashionDetailsScreen;
+  }
+
+  Widget _buildRelatedSection() {
+    final l10n = AppLocalizations.of(context);
+    if (!_relatedLoading && _related.isEmpty) return const SizedBox.shrink();
+    final cardW = VeraProductCard.sectionWidth(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+          child: Text(
+            l10n.relatedProducts,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.cairo(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.charcoal,
+            ),
+          ),
+        ),
+        SizedBox(
+          height: VeraProductCard.cardHeight(context, cardW),
+          child: _relatedLoading
+              ? ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: 3,
+                  itemBuilder: (_, __) => Container(
+                    width: cardW,
+                    margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.borderLight,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: _related.length,
+                  itemBuilder: (context, i) {
+                    final it = _related[i];
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 12),
+                      child: VeraProductCard(
+                        imageUrl: it.imageUrl,
+                        imageLabel: l10n.serviceImageLabel(it.name ?? ''),
+                        category: it.category,
+                        title: it.name ?? '',
+                        rating: it.rating,
+                        reviews: it.reviewCount,
+                        price: l10n.localizePrice(it.price),
+                        width: cardW,
+                        onTap: () =>
+                            context.push(_relatedRoute(it), extra: it.toCardMap()),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
   }
 
   Future<void> _fetchDetails(String id) async {
@@ -120,6 +241,7 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
               SliverToBoxAdapter(child: _buildDescriptionSection()),
               SliverToBoxAdapter(child: _buildReviewsSection()),
               SliverToBoxAdapter(child: _buildShareSection()),
+              SliverToBoxAdapter(child: _buildRelatedSection()),
               const SliverToBoxAdapter(child: SizedBox(height: 110)),
             ],
           ),

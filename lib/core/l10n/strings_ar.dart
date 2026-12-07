@@ -61,6 +61,8 @@ const Map<String, String> stringsAr = {
   'goodAfternoon': 'مساء الخير',
   'goodEvening': 'مساء الخير',
   'featuredServices': 'الخدمات المميزة',
+  'featuredProducts': 'منتجاتنا الميزة',
+  'relatedProducts': 'منتجات ذات صلة',
   'topProviders': 'أفضل مزودي الخدمات',
   'categories': 'الفئات',
   'searchHint': 'ابحث عن خدمات، مزودين...',

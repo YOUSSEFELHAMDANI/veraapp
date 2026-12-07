@@ -592,7 +592,7 @@ class _OfferCard extends StatelessWidget {
       category: categoryText,
       title: service.name,
       rating: service.rating,
-      reviews: 0,
+      reviews: service.reviews,
       price: price,
       width: width,
       onTap: onTap,
