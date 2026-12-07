@@ -269,15 +269,21 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(18),
-          child: CustomImageWidget(
-            imageUrl: images.isEmpty ? null : images[index],
-            width: double.infinity,
-            height: galleryH,
-            fit: BoxFit.cover,
-            semanticLabel: images.isEmpty
-                ? l10n.t('productImageCount', args: {'current': '0', 'total': '0'})
-                : l10n.t('productImageCount',
-                    args: {'current': '${index + 1}', 'total': '${images.length}'}),
+          child: Container(
+            color: AppTheme.surfaceLight,
+            child: CustomImageWidget(
+              imageUrl: images.isEmpty ? null : images[index],
+              width: double.infinity,
+              height: galleryH,
+              fit: BoxFit.contain,
+              semanticLabel: images.isEmpty
+                  ? l10n.t('productImageCount',
+                      args: {'current': '0', 'total': '0'})
+                  : l10n.t('productImageCount', args: {
+                      'current': '${index + 1}',
+                      'total': '${images.length}'
+                    }),
+            ),
           ),
         ),
       ),
@@ -312,30 +318,6 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
         ),
       ),
     );
-
-    final discountBadge =
-        (((_product['badge'] as String?) ?? '').trim().isNotEmpty)
-            ? PositionedDirectional(
-                top: MediaQuery.of(context).padding.top + 56,
-                start: 22,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryPinkDark,
-                    borderRadius: BorderRadius.circular(20.0),
-                  ),
-                  child: Text(
-                    (_product['badge'] as String?) ?? '',
-                    style: GoogleFonts.cairo(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              )
-            : const SizedBox.shrink();
 
     final counter = multiple
         ? PositionedDirectional(
@@ -425,7 +407,6 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
             children: [
               pager,
               topBar,
-              discountBadge,
               counter,
               ...arrows,
             ],
@@ -491,12 +472,41 @@ class _FashionDetailsScreenState extends ConsumerState<FashionDetailsScreen>
     final originalPrice = _parsePrice(_product['originalPrice']);
     final hasDiscount = PriceFormat.hasDiscount(price, originalPrice);
     final savings = hasDiscount ? originalPrice - price : 0.0;
+    final category = ((_product['category'] ??
+                _product['subcategory'] ??
+                _product['categorySlug'] ??
+                '')
+            .toString())
+        .trim();
 
     return Padding(
       padding: EdgeInsets.fromLTRB(4.w, 2.h, 4.w, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (category.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryPinkLight.withAlpha(160),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Text(
+                  category,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primaryPinkDark,
+                  ),
+                ),
+              ),
+            ),
+          if (category.isNotEmpty) const SizedBox(height: 8),
           // Title + brand badge
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

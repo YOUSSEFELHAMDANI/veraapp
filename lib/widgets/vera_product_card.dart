@@ -18,7 +18,7 @@ class VeraProductCard extends StatefulWidget {
   static const double imageAspect = 3 / 2;
 
   /// Worst-case text block height (title + rating + price) at 1.0 text scale.
-  static const double _textBlockBase = 92;
+  static const double _textBlockBase = 112;
 
   final String imageUrl;
   final String imageLabel;
@@ -148,12 +148,15 @@ class _VeraProductCardState extends State<VeraProductCard> {
                   children: [
                     Positioned.fill(
                       child: widget.imageUrl.isNotEmpty
-                          ? CustomImageWidget(
-                              imageUrl: widget.imageUrl,
-                              width: widget.width,
-                              height: imageHeight,
-                              fit: BoxFit.cover,
-                              semanticLabel: widget.imageLabel,
+                          ? Container(
+                              color: c.surface,
+                              child: CustomImageWidget(
+                                imageUrl: widget.imageUrl,
+                                width: widget.width,
+                                height: imageHeight,
+                                fit: BoxFit.contain,
+                                semanticLabel: widget.imageLabel,
+                              ),
                             )
                           : Container(
                               color: c.border,
@@ -184,12 +187,6 @@ class _VeraProductCardState extends State<VeraProductCard> {
                               background: AppTheme.goldAccent,
                               foreground: Color(0xFF3A2E12),
                             ),
-                          if (widget.category != null && widget.category!.isNotEmpty)
-                            _Pill(
-                              label: widget.category!,
-                              background: Colors.black.withAlpha(160),
-                              foreground: Colors.white,
-                            ),
                         ],
                       ),
                     ),
@@ -219,13 +216,39 @@ class _VeraProductCardState extends State<VeraProductCard> {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 10, 9),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 17 * 2 * scale,
+               Padding(
+                 padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 10, 9),
+                 child: Column(
+                   crossAxisAlignment: CrossAxisAlignment.start,
+                   children: [
+                    if (widget.category != null &&
+                        widget.category!.trim().isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryPinkLight.withAlpha(150),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Text(
+                          widget.category!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? AppTheme.primaryPink
+                                : AppTheme.primaryPinkDark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                    ],
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 34),
                       child: Text(
                         widget.title,
                         maxLines: 2,
@@ -268,16 +291,21 @@ class _VeraProductCardState extends State<VeraProductCard> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            widget.price,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: priceColor,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              widget.price,
+                              maxLines: 1,
+                              style: GoogleFonts.cairo(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: priceColor,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -307,8 +335,8 @@ class _VeraProductCardState extends State<VeraProductCard> {
                           },
                           behavior: HitTestBehavior.opaque,
                           child: Container(
-                            width: 30,
-                            height: 30,
+                            width: 28,
+                            height: 28,
                             decoration: BoxDecoration(
                               color: AppTheme.primaryPink,
                               shape: BoxShape.circle,

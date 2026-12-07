@@ -297,14 +297,22 @@ class VeraListing {
           ? 'real-estate'
           : categorySlugValue,
       price: _parsePrice(json),
-      rating: _parseRating(json['rating'] ?? json['average_rating'] ?? 0.0),
-      reviewCount:
-          (json['reviewCount'] ??
-                  json['reviews_count'] ??
-                  json['review_count'] ??
-                  json['reviews'] ??
-                  0)
-              .toInt(),
+      rating: _parseRating(
+        json['rating'] ??
+            json['average_rating'] ??
+            json['averageRating'] ??
+            json['rating_value'] ??
+            json['provider_rating'] ??
+            0.0,
+      ),
+      reviewCount: _parseCount(
+        json['reviewCount'] ??
+            json['reviews_count'] ??
+            json['review_count'] ??
+            json['reviews'] ??
+            json['review_count_total'] ??
+            0,
+      ),
       imageUrl: _parseImage(json),
       location:
           json['location'] ??
@@ -397,8 +405,28 @@ class VeraListing {
     return 0.0;
   }
 
+  static double _parseNumeric(Object? raw) {
+    if (raw is num) return raw.toDouble();
+    final value = raw?.toString().replaceAll(',', '').trim() ?? '';
+    if (value.isEmpty) return 0.0;
+    final direct = double.tryParse(value);
+    if (direct != null) return direct;
+    final match = RegExp(r'-?\d+(?:\.\d+)?').firstMatch(value);
+    return match == null ? 0.0 : double.tryParse(match.group(0)!) ?? 0.0;
+  }
+
+  static int _parseCount(Object? raw) {
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw?.toString() ?? '') ?? 0;
+  }
+
   static String _parsePrice(Map<String, dynamic> json) {
-    final raw = json['price'] ?? json['starting_price'] ?? json['min_price'];
+    final raw = json['price'] ??
+        json['amount'] ??
+        json['price_value'] ??
+        json['starting_price'] ??
+        json['min_price'] ??
+        json['cost'];
     if (raw == null) return 'Price on request';
     final priceType =
         (json['price_type'] ?? json['price_period'] ?? json['period'] ?? '')
@@ -409,9 +437,7 @@ class VeraListing {
     } else if (priceType == 'year') {
       periodStr = '/year';
     }
-    final numVal = raw is num
-        ? raw.toDouble()
-        : double.tryParse(raw.toString()) ?? 0;
+    final numVal = _parseNumeric(raw);
     final formatted = numVal == numVal.roundToDouble()
         ? numVal.toStringAsFixed(0)
         : numVal.toStringAsFixed(2);
@@ -986,10 +1012,14 @@ class VeraService {
     }
     final listingType = (json['listing_type'] ?? json['listingType'] ?? '')
         .toString();
-    final rawPrice = json['price'] ?? json['starting_price'] ?? 0;
-    final double priceValue = rawPrice is num
-        ? rawPrice.toDouble()
-        : double.tryParse('$rawPrice') ?? 0.0;
+    final rawPrice = json['price'] ??
+        json['amount'] ??
+        json['price_value'] ??
+        json['starting_price'] ??
+        json['min_price'] ??
+        json['cost'] ??
+        0;
+    final double priceValue = VeraListing._parseNumeric(rawPrice);
     final rawDuration =
         json['duration_minutes'] ?? json['durationMinutes'] ?? json['duration'];
     String durationValue = '';
@@ -1109,10 +1139,18 @@ class VeraService {
       currency: json['currency'] ?? 'AED',
       duration: durationValue,
       rating: VeraListing._parseRating(
-        json['rating'] ?? json['average_rating'] ?? json['providerRating'],
+        json['rating'] ??
+            json['average_rating'] ??
+            json['averageRating'] ??
+            json['rating_value'] ??
+            json['providerRating'] ??
+            json['provider_rating'],
       ),
       reviews: intOf(
-        json['reviews_count'] ?? json['review_count'] ?? json['reviews'],
+        json['reviews_count'] ??
+            json['review_count'] ??
+            json['reviewCount'] ??
+            json['reviews'],
       ),
       imageUrl: primaryImage,
       gallery: gallery,
