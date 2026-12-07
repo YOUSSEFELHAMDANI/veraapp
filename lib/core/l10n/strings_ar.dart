@@ -1,5 +1,12 @@
 // Generated seed: Arabic strings. Keys are stable identifiers.
 const Map<String, String> stringsAr = {
+  'categoryLabel': 'الفئة',
+  'priceRange': 'نطاق السعر',
+  'minimumRating': 'أدنى تقييم',
+  'reset': 'إعادة تعيين',
+  'applyFilters': 'تطبيق الفلاتر',
+  'relevance': 'الأكثر صلة',
+  'exploreFeed': 'منتجات وخدمات',
   'appName': 'فيرا',
   'continueText': 'متابعة',
   'cancel': 'إلغاء',

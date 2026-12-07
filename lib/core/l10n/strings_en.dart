@@ -1,5 +1,12 @@
 // Generated seed: English strings. Keys are stable identifiers.
 const Map<String, String> stringsEn = {
+  'categoryLabel': 'Category',
+  'priceRange': 'Price range',
+  'minimumRating': 'Minimum rating',
+  'reset': 'Reset',
+  'applyFilters': 'Apply filters',
+  'relevance': 'Relevance',
+  'exploreFeed': 'Products & services',
   'appName': 'VÉRA',
   'continueText': 'Continue',
   'cancel': 'Cancel',

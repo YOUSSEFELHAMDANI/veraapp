@@ -8,6 +8,7 @@ import '../../routes/app_routes.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/marketplace_app_bar.dart';
 import './widgets/ai_suggestions_widget.dart';
+import './widgets/discover_feed_widget.dart';
 import './widgets/search_filter_sheet_widget.dart';
 import './widgets/search_results_widget.dart';
 import './widgets/smart_search_card.dart';
@@ -95,6 +96,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useRootNavigator: true,
       backgroundColor: Colors.transparent,
       builder: (_) => const SearchFilterSheetWidget(),
     );
@@ -340,6 +342,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 SmartSearchCard(onQuery: _applyQuery),
 
               // Recent searches
+              if (_recentSearches(l10n).isNotEmpty) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -408,9 +411,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
               ),
 
+              ],
               const SizedBox(height: 20),
 
               // Trending
+              if (_trending(l10n).isNotEmpty) ...[
               Text(
                 l10n.t('trendingNow'),
                 style: GoogleFonts.cairo(
@@ -461,6 +466,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   );
                 }).toList(),
               ),
+              ],
+              const SizedBox(height: 20),
+              const DiscoverFeedWidget(),
             ],
           ),
         ),

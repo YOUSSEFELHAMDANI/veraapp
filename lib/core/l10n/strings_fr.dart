@@ -1,5 +1,12 @@
 // Traductions françaises. Clés stables identiques aux autres langues.
 const Map<String, String> stringsFr = {
+  'categoryLabel': 'Catégorie',
+  'priceRange': 'Fourchette de prix',
+  'minimumRating': 'Note minimale',
+  'reset': 'Réinitialiser',
+  'applyFilters': 'Appliquer les filtres',
+  'relevance': 'Pertinence',
+  'exploreFeed': 'Produits et services',
   'appName': 'VÉRA',
   'continueText': 'Continuer',
   'cancel': 'Annuler',

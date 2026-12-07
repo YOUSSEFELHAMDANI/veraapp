@@ -158,11 +158,23 @@ class _ProviderCard extends StatelessWidget {
                 : Container(
                     width: 60,
                     height: 60,
-                    color: AppTheme.primaryPinkLight,
-                    child: const Icon(
-                      Icons.store_rounded,
-                      color: AppTheme.primaryPinkDark,
-                      size: 28,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [AppTheme.primaryPink, AppTheme.primaryPinkDark],
+                      ),
+                    ),
+                    child: Text(
+                      name.trim().isEmpty
+                          ? '?'
+                          : name.trim().substring(0, 1).toUpperCase(),
+                      style: GoogleFonts.cairo(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
           ),

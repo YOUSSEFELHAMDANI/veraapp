@@ -1,5 +1,12 @@
 // اردو تراجم۔ کلیدیں دوسری زبانوں جیسی ہی مستحکم ہیں۔
 const Map<String, String> stringsUr = {
+  'categoryLabel': 'زمرہ',
+  'priceRange': 'قیمت کی حد',
+  'minimumRating': 'کم از کم درجہ بندی',
+  'reset': 'ری سیٹ',
+  'applyFilters': 'فلٹر لاگو کریں',
+  'relevance': 'متعلقہ',
+  'exploreFeed': 'مصنوعات اور خدمات',
   'appName': 'ویرا',
   'continueText': 'جاری رکھیں',
   'cancel': 'منسوخ کریں',
