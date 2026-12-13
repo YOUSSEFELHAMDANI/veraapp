@@ -835,6 +835,7 @@ const Map<String, String> stringsFr = {
   'completedBookingsWillAppearHere': 'Vos réservations terminées apparaîtront ici',
   'completePayment': 'Paiement à terminer',
   'confirmPasswordRequired': 'Confirmer le mot de passe *',
+  'continueWithEmail': "Continuer avec l'e-mail",
   'continueWithGoogle': 'Continuer avec Google',
   'couldNotCancelOrder': 'Impossible d\'annuler la commande. Réessayez.',
   'coverLetterHint': 'Dites à l\'employeur pourquoi vous êtes le candidat idéal...',

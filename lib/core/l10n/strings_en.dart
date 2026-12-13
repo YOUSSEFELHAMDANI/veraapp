@@ -898,6 +898,7 @@ const Map<String, String> stringsEn = {
   'completedBookingsWillAppearHere': 'Your completed bookings will appear here',
   'completePayment': 'Complete Payment',
   'confirmPasswordRequired': 'Confirm Password *',
+  'continueWithEmail': 'Continue with Email',
   'continueWithGoogle': 'Continue with Google',
   'couldNotCancelOrder': 'Could not cancel order. Please try again.',
   'coverLetterHint': 'Tell the employer why you are a great fit...',

@@ -835,6 +835,7 @@ const Map<String, String> stringsUr = {
   'completedBookingsWillAppearHere': 'آپ کی مکمل بکنگز یہاں ظاہر ہوں گی',
   'completePayment': 'ادائیگی مکمل کریں',
   'confirmPasswordRequired': 'پاس ورڈ کی تصدیق *',
+  'continueWithEmail': 'ای میل کے ساتھ جاری رکھیں',
   'continueWithGoogle': 'Google کے ساتھ جاری رکھیں',
   'couldNotCancelOrder': 'آرڈر منسوخ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
   'coverLetterHint': 'آجر کو بتائیں کہ آپ کیوں موزوں ہیں...',

@@ -898,6 +898,7 @@ const Map<String, String> stringsAr = {
   'completedBookingsWillAppearHere': 'ستظهر حجوزاتك المكتملة هنا',
   'completePayment': 'أكمل الدفع',
   'confirmPasswordRequired': 'تأكيد كلمة المرور *',
+  'continueWithEmail': 'المتابعة بالبريد الإلكتروني',
   'continueWithGoogle': 'المتابعة مع Google',
   'couldNotCancelOrder': 'تعذر إلغاء الطلب. يرجى المحاولة مرة أخرى.',
   'coverLetterHint': 'أخبر صاحب العمل لماذا أنت مناسب...',

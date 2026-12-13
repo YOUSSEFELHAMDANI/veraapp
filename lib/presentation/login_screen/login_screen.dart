@@ -33,6 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _isGoogleLoading = false;
   bool _isAppleLoading = false;
+  bool _showEmailForm = false;
   String? _errorMessage;
 
   static const String _webClientId = String.fromEnvironment(
@@ -59,6 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = GoRouterState.of(context).uri.queryParameters['email'];
     if (email != null && email.isNotEmpty && _emailController.text.isEmpty) {
       _emailController.text = email;
+      _showEmailForm = true;
     }
   }
 
@@ -174,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
           await FirebaseAuth.instance.signInWithCredential(credential);
       // ignore: avoid_print
       print('[GoogleSignIn] Firebase signIn success: ${userCredential.user?.uid}');
-      
+
       // Send Google ID token to backend (backend verifies with Google OAuth)
       final idTokenToSend = auth.idToken;
       // ignore: avoid_print
@@ -314,482 +316,548 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Back button
-              GestureDetector(
-                onTap: () => context.canPop()
-                    ? context.pop()
-                    : context.go(AppRoutes.onboardingScreen),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppTheme.surfaceLight,
-                    borderRadius: BorderRadius.circular(12.0),
-                    border: Border.all(color: AppTheme.borderLight),
-                  ),
-                  child: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 16,
-                    color: AppTheme.charcoal,
-                  ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: isDark
+              ? null
+              : const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFBEEF0), Color(0xFFFFF8F3), Color(0xFFF8F1E8)],
                 ),
-              ),
-              SizedBox(height: 2.h),
-              // Logo / Brand
-              Center(
-                child: Container(
-                  width: 18.w,
-                  height: 18.w,
-                  decoration: BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
-                    borderRadius: BorderRadius.circular(20.0),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryPink.withAlpha(77),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20.0),
-                    child: Image.asset(
-                      'assets/images/icon-1785658212252.png',
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 3.h),
-              Center(
-                child: Text(
-                  l10n.welcomeBack,
-                  style: GoogleFonts.cairo(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.charcoal,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-              ),
-              SizedBox(height: 0.8.h),
-              Center(
-                child: Text(
-                  l10n.signInToVeraAccount,
-                  style: GoogleFonts.cairo(
-                    fontSize: 13.sp,
-                    color: AppTheme.grayText,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-              SizedBox(height: 4.h),
-
-              // Form
-              Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel(l10n.email),
-                    SizedBox(height: 0.8.h),
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      style: GoogleFonts.cairo(
-                        fontSize: 13.sp,
-                        color: AppTheme.charcoal,
-                      ),
-                      decoration: _inputDecoration(
-                        hint: l10n.emailExample,
-                        prefixIcon: Icons.mail_outline_rounded,
-                      ),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) {
-                          return l10n.emailRequired;
-                        }
-                        if (!RegExp(
-                          r'^[\w\.-]+@[\w\.-]+\.\w+$',
-                        ).hasMatch(v.trim())) {
-                          return l10n.emailInvalid;
-                        }
-                        return null;
-                      },
-                    ),
-                    SizedBox(height: 2.h),
-                    _buildLabel(l10n.password),
-                    SizedBox(height: 0.8.h),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _handleLogin(),
-                      style: GoogleFonts.cairo(
-                        fontSize: 13.sp,
-                        color: AppTheme.charcoal,
-                      ),
-                      decoration: _inputDecoration(
-                        hint: '••••••••',
-                        prefixIcon: Icons.lock_outline_rounded,
-                        suffix: GestureDetector(
-                          onTap: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                          child: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                            color: AppTheme.grayText,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      validator: (v) {
-                        if (v == null || v.isEmpty) {
-                          return l10n.passwordRequired;
-                        }
-                        if (v.length < 6) return l10n.minCharacters6;
-                        return null;
-                      },
-                    ),
-                    SizedBox(height: 1.h),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () =>
-                            context.go(AppRoutes.forgotPasswordScreen),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          l10n.forgotPassword,
-                          style: GoogleFonts.cairo(
-                            fontSize: 12.sp,
-                            color: AppTheme.primaryPink,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-
-                    // Error message
-                    if (_errorMessage != null) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 4.w,
-                          vertical: 1.5.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.error.withAlpha(20),
-                          borderRadius: BorderRadius.circular(10.0),
-                          border: Border.all(
-                            color: AppTheme.error.withAlpha(77),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.error_outline_rounded,
-                              color: AppTheme.error,
-                              size: 18,
-                            ),
-                            SizedBox(width: 2.w),
-                            Expanded(
-                              child: Text(
-                                _errorMessage!,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 12.sp,
-                                  color: AppTheme.error,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 2.h),
-                    ],
-
-                    // Sign In Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 6.h,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.primaryGradient,
-                          borderRadius: BorderRadius.circular(14.0),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.primaryPink.withAlpha(89),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _handleLogin,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14.0),
-                            ),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : Text(
-                                  l10n.signIn,
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              SizedBox(height: 3.h),
-
-              // Divider
-              Row(
-                children: [
-                  Expanded(
-                    child: Divider(color: AppTheme.borderLight, thickness: 1),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 3.w),
-                    child: Text(
-                      l10n.or,
-                      style: GoogleFonts.cairo(
-                        fontSize: 12.sp,
-                        color: AppTheme.grayText,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Divider(color: AppTheme.borderLight, thickness: 1),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: 3.h),
-
-              // Google Sign-In Button
-              SizedBox(
-                width: double.infinity,
-                height: 6.h,
-                child: OutlinedButton(
-                  onPressed: _isGoogleLoading ? null : _handleGoogleSignIn,
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppTheme.borderLight, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.0),
-                    ),
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                  ),
-                  child: _isGoogleLoading
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppTheme.primaryPink,
-                          ),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _GoogleLogo(),
-                            SizedBox(width: 2.w),
-                            Text(
-                              l10n.signInWithGoogle,
-                              style: GoogleFonts.cairo(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.charcoal,
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
-              ),
-
-              SizedBox(height: 2.h),
-
-              if (!kIsWeb &&
-                  (defaultTargetPlatform == TargetPlatform.iOS ||
-                      defaultTargetPlatform == TargetPlatform.macOS)) ...[
-                SizedBox(
-                  width: double.infinity,
-                  height: 6.h,
-                  child: SignInWithAppleButton(
-                    onPressed: _isAppleLoading ? () {} : () => _handleAppleSignIn(),
-                    style: SignInWithAppleButtonStyle.black,
-                  ),
-                ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildTopBar(),
+                SizedBox(height: 2.h),
+                _buildBrand(),
+                SizedBox(height: 3.h),
+                _buildAuthCard(),
+                SizedBox(height: 2.8.h),
+                _buildRegisterRow(),
+                SizedBox(height: 3.h),
+                _buildProviderSection(),
                 SizedBox(height: 2.h),
               ],
-
-              // Continue as Guest Button
-              SizedBox(
-                width: double.infinity,
-                height: 6.h,
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    await VeraApiService.instance.setGuestMode(true);
-                    await VeraApiService.instance.setOnboardingDone();
-                    if (context.mounted) context.go(AppRoutes.homeScreen);
-                  },
-                  icon: Icon(
-                    Icons.person_outline_rounded,
-                    color: AppTheme.grayText,
-                    size: 20,
-                  ),
-                  label: Text(
-                    l10n.continueAsGuest,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.grayText,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppTheme.borderLight, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.0),
-                    ),
-                    backgroundColor: AppTheme.surfaceLight,
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 3.h),
-
-              // Register link
-              Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      l10n.dontHaveAccount,
-                      style: GoogleFonts.cairo(
-                        fontSize: 13.sp,
-                        color: AppTheme.grayText,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => context.go(AppRoutes.registerScreen),
-                      child: Text(
-                        l10n.createOne,
-                        style: GoogleFonts.cairo(
-                          fontSize: 13.sp,
-                          color: AppTheme.primaryPink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 2.h),
-              // Provider login separator
-              Row(
-                children: [
-                  Expanded(child: Divider(color: AppTheme.borderLight)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 3.w),
-                    child: Text(
-                      l10n.or,
-                      style: GoogleFonts.cairo(
-                        fontSize: 11.sp,
-                        color: AppTheme.grayText,
-                      ),
-                    ),
-                  ),
-                  Expanded(child: Divider(color: AppTheme.borderLight)),
-                ],
-              ),
-              SizedBox(height: 2.h),
-              SizedBox(
-                width: double.infinity,
-                height: 6.h,
-                child: OutlinedButton.icon(
-                  onPressed: () => context.go(AppRoutes.providerLoginScreen),
-                  icon: const Icon(Icons.storefront_outlined, size: 18),
-                  label: Text(
-                    l10n.signInAsProvider,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.goldAccent,
-                    side: const BorderSide(
-                      color: AppTheme.goldAccent,
-                      width: 1.5,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 1.5.h),
-              SizedBox(
-                width: double.infinity,
-                height: 6.h,
-                child: OutlinedButton.icon(
-                  onPressed: () => context.go(AppRoutes.providerRegisterScreen),
-                  icon: const Icon(Icons.person_add_outlined, size: 18),
-                  label: Text(
-                    l10n.createProviderAccount,
-                    style: GoogleFonts.cairo(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.goldAccent,
-                    side: BorderSide(
-                      color: AppTheme.goldAccent.withAlpha(153),
-                      width: 1.5,
-                    ),
-                    backgroundColor: AppTheme.goldAccent.withAlpha(13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 2.h),
-            ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: GestureDetector(
+        onTap: () => context.canPop()
+            ? context.pop()
+            : context.go(AppRoutes.onboardingScreen),
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceLight,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppTheme.borderLight),
+          ),
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 16,
+            color: AppTheme.charcoal,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBrand() {
+    return Column(
+      children: [
+        Text(
+          'VÉRA',
+          style: GoogleFonts.cormorantGaramond(
+            fontSize: 38.sp,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 6,
+            color: AppTheme.goldAccent,
+            height: 1,
+          ),
+        ),
+        SizedBox(height: 1.2.h),
+        Container(
+          width: 18.w,
+          height: 1,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.transparent,
+                AppTheme.goldAccent,
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 2.2.h),
+        Text(
+          l10n.welcomeBack,
+          style: GoogleFonts.cairo(
+            fontSize: 17.sp,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.charcoal,
+          ),
+        ),
+        SizedBox(height: 0.6.h),
+        Text(
+          l10n.signInToVeraAccount,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.cairo(
+            fontSize: 12.sp,
+            color: AppTheme.grayText,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAuthCard() {
+    final isApplePlatform = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.macOS);
+
+    return Container(
+      padding: EdgeInsets.all(5.w),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceLight,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTheme.borderLight),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14785A32),
+            blurRadius: 30,
+            offset: Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_errorMessage != null) ...[
+            _buildErrorBanner(),
+            SizedBox(height: 2.h),
+          ],
+          if (isApplePlatform) ...[
+            SizedBox(
+              height: 6.h,
+              child: SignInWithAppleButton(
+                onPressed: _isAppleLoading ? () {} : () => _handleAppleSignIn(),
+                style: SignInWithAppleButtonStyle.black,
+              ),
+            ),
+            SizedBox(height: 1.6.h),
+          ],
+          _buildSocialButton(
+            label: l10n.signInWithGoogle,
+            leading: _GoogleLogo(),
+            loading: _isGoogleLoading,
+            onPressed: _handleGoogleSignIn,
+          ),
+          SizedBox(height: 1.6.h),
+          _buildSocialButton(
+            label: l10n.t('continueWithEmail'),
+            leading: Icon(
+              Icons.mail_outline_rounded,
+              color: AppTheme.charcoal,
+              size: 20,
+            ),
+            onPressed: () => setState(() {
+              _showEmailForm = !_showEmailForm;
+              _errorMessage = null;
+            }),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: _showEmailForm
+                ? Padding(
+                    padding: EdgeInsets.only(top: 2.5.h),
+                    child: _buildEmailForm(),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          SizedBox(height: 2.5.h),
+          Row(
+            children: [
+              Expanded(child: Divider(color: AppTheme.borderLight)),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 3.w),
+                child: Text(
+                  l10n.or,
+                  style: GoogleFonts.cairo(
+                    fontSize: 11.sp,
+                    color: AppTheme.grayText,
+                  ),
+                ),
+              ),
+              Expanded(child: Divider(color: AppTheme.borderLight)),
+            ],
+          ),
+          SizedBox(height: 2.5.h),
+          SizedBox(
+            height: 6.h,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                await VeraApiService.instance.setGuestMode(true);
+                await VeraApiService.instance.setOnboardingDone();
+                if (mounted) context.go(AppRoutes.homeScreen);
+              },
+              icon: Icon(
+                Icons.person_outline_rounded,
+                color: AppTheme.grayText,
+                size: 20,
+              ),
+              label: Text(
+                l10n.continueAsGuest,
+                style: GoogleFonts.cairo(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.grayText,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: AppTheme.borderLight, width: 1.2),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16.0),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorBanner() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.4.h),
+      decoration: BoxDecoration(
+        color: AppTheme.error.withAlpha(20),
+        borderRadius: BorderRadius.circular(14.0),
+        border: Border.all(color: AppTheme.error.withAlpha(77)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, color: AppTheme.error, size: 18),
+          SizedBox(width: 2.w),
+          Expanded(
+            child: Text(
+              _errorMessage!,
+              style: GoogleFonts.cairo(
+                fontSize: 12.sp,
+                color: AppTheme.error,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSocialButton({
+    required String label,
+    required Widget leading,
+    required VoidCallback? onPressed,
+    bool loading = false,
+  }) {
+    return SizedBox(
+      height: 6.h,
+      child: OutlinedButton(
+        onPressed: loading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: AppTheme.borderLight, width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          backgroundColor: AppTheme.surfaceLight,
+        ),
+        child: loading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppTheme.primaryPink,
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  leading,
+                  SizedBox(width: 3.w),
+                  Text(
+                    label,
+                    style: GoogleFonts.cairo(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.charcoal,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildEmailForm() {
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildLabel(l10n.email),
+          SizedBox(height: 0.8.h),
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            style: GoogleFonts.cairo(
+              fontSize: 13.sp,
+              color: AppTheme.charcoal,
+            ),
+            decoration: _inputDecoration(
+              hint: l10n.emailExample,
+              prefixIcon: Icons.mail_outline_rounded,
+            ),
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) {
+                return l10n.emailRequired;
+              }
+              if (!RegExp(
+                r'^[\w\.-]+@[\w\.-]+\.\w+$',
+              ).hasMatch(v.trim())) {
+                return l10n.emailInvalid;
+              }
+              return null;
+            },
+          ),
+          SizedBox(height: 2.h),
+          _buildLabel(l10n.password),
+          SizedBox(height: 0.8.h),
+          TextFormField(
+            controller: _passwordController,
+            obscureText: _obscurePassword,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _handleLogin(),
+            style: GoogleFonts.cairo(
+              fontSize: 13.sp,
+              color: AppTheme.charcoal,
+            ),
+            decoration: _inputDecoration(
+              hint: '••••••••',
+              prefixIcon: Icons.lock_outline_rounded,
+              suffix: GestureDetector(
+                onTap: () => setState(
+                  () => _obscurePassword = !_obscurePassword,
+                ),
+                child: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: AppTheme.grayText,
+                  size: 20,
+                ),
+              ),
+            ),
+            validator: (v) {
+              if (v == null || v.isEmpty) {
+                return l10n.passwordRequired;
+              }
+              if (v.length < 6) return l10n.minCharacters6;
+              return null;
+            },
+          ),
+          SizedBox(height: 0.5.h),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: () => context.go(AppRoutes.forgotPasswordScreen),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                l10n.forgotPassword,
+                style: GoogleFonts.cairo(
+                  fontSize: 12.sp,
+                  color: AppTheme.primaryPink,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 1.5.h),
+          SizedBox(
+            width: double.infinity,
+            height: 6.h,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                borderRadius: BorderRadius.circular(16.0),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.primaryPink.withAlpha(89),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ElevatedButton(
+                onPressed: _isLoading ? null : _handleLogin,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        l10n.signIn,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRegisterRow() {
+    return Center(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            l10n.dontHaveAccount,
+            style: GoogleFonts.cairo(
+              fontSize: 13.sp,
+              color: AppTheme.grayText,
+            ),
+          ),
+          GestureDetector(
+            onTap: () => context.go(AppRoutes.registerScreen),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: 1.w),
+              child: Text(
+                l10n.createOne,
+                style: GoogleFonts.cairo(
+                  fontSize: 13.sp,
+                  color: AppTheme.primaryPink,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProviderSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Divider(color: AppTheme.borderLight)),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 3.w),
+              child: Text(
+                l10n.or,
+                style: GoogleFonts.cairo(
+                  fontSize: 11.sp,
+                  color: AppTheme.grayText,
+                ),
+              ),
+            ),
+            Expanded(child: Divider(color: AppTheme.borderLight)),
+          ],
+        ),
+        SizedBox(height: 2.h),
+        SizedBox(
+          height: 6.h,
+          child: OutlinedButton.icon(
+            onPressed: () => context.go(AppRoutes.providerLoginScreen),
+            icon: const Icon(Icons.storefront_outlined, size: 18),
+            label: Text(
+              l10n.signInAsProvider,
+              style: GoogleFonts.cairo(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.goldAccent,
+              side: const BorderSide(
+                color: AppTheme.goldAccent,
+                width: 1.5,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.0),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 1.5.h),
+        SizedBox(
+          height: 6.h,
+          child: OutlinedButton.icon(
+            onPressed: () => context.go(AppRoutes.providerRegisterScreen),
+            icon: const Icon(Icons.person_add_outlined, size: 18),
+            label: Text(
+              l10n.createProviderAccount,
+              style: GoogleFonts.cairo(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.goldAccent,
+              side: BorderSide(
+                color: AppTheme.goldAccent.withAlpha(153),
+                width: 1.5,
+              ),
+              backgroundColor: AppTheme.goldAccent.withAlpha(13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.0),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -819,23 +887,23 @@ class _LoginScreenState extends State<LoginScreen> {
       filled: true,
       fillColor: AppTheme.surfaceLight,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(14.0),
         borderSide: BorderSide(color: AppTheme.borderLight),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(14.0),
         borderSide: BorderSide(color: AppTheme.borderLight),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(14.0),
         borderSide: const BorderSide(color: AppTheme.primaryPink, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(14.0),
         borderSide: const BorderSide(color: AppTheme.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(14.0),
         borderSide: const BorderSide(color: AppTheme.error, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
