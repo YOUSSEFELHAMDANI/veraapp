@@ -598,6 +598,7 @@ const Map<String, String> stringsFr = {
   // ── Favorites ──────────────────────────────────────────────────
   'removedFromFavorites': 'Retiré des favoris',
   'removedFromCart': 'Retiré du panier',
+  'ordersCount': '{count} commandes',
   'savedItemsCount': '{count} articles enregistrés',
   'servicesTab': 'Services ({count})',
   'propertiesTab': 'Propriétés ({count})',

@@ -3264,7 +3264,7 @@ class VeraApiService {
       for (final ep in endpoints) {
         try {
           final res = await _dio.get(ep, queryParameters: params);
-          final data = _extractList(res.data);
+          final data = _extractList(res.data, 'orders');
           if (data.isNotEmpty) {
             return data.map((e) => VeraOrder.fromJson(e)).toList();
           }
@@ -3433,7 +3433,7 @@ class VeraApiService {
       for (final ep in endpoints) {
         try {
           final res = await _dio.get(ep, queryParameters: params);
-          final data = _extractList(res.data);
+          final data = _extractList(res.data, 'bookings');
           if (data.isNotEmpty) {
             return data.map((e) => VeraBooking.fromJson(e)).toList();
           }

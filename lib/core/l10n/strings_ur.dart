@@ -598,6 +598,7 @@ const Map<String, String> stringsUr = {
   // ── Favorites ──────────────────────────────────────────────────
   'removedFromFavorites': 'پسندیدہ سے ہٹا دیا گیا',
   'removedFromCart': 'کارٹ سے ہٹا دیا گیا',
+  'ordersCount': '{count} آرڈرز',
   'savedItemsCount': '{count} محفوظ کردہ اشیاء',
   'servicesTab': 'خدمات ({count})',
   'propertiesTab': 'جائیدادیں ({count})',

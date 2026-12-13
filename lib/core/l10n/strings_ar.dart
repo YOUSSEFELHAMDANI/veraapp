@@ -660,6 +660,7 @@ const Map<String, String> stringsAr = {
   // ── Favorites ──────────────────────────────────────────────────
   'removedFromFavorites': 'تمت الإزالة من المفضلة',
   'removedFromCart': 'تمت الإزالة من السلة',
+  'ordersCount': '{count} طلب',
   'savedItemsCount': '{count} عناصر محفوظة',
   'servicesTab': 'الخدمات ({count})',
   'propertiesTab': 'العقارات ({count})',
@@ -1041,7 +1042,7 @@ const Map<String, String> stringsAr = {
   'navExplore': 'استكشف',
   'navJobs': 'الوظائف',
   'navFavorites': 'المفضلة',
-  'navProfile': 'الملف الشخصي',
+  'navProfile': 'حسابي',
   'followFailed': 'تعذر تحديث حالة المتابعة.',
   'providerEmailUnavailable': 'لا يوجد بريد إلكتروني متاح لهذا المزود.',
   'messageProvider': 'مراسلة المزود',

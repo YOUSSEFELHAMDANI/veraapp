@@ -660,6 +660,7 @@ const Map<String, String> stringsEn = {
   // ── Favorites ──────────────────────────────────────────────────
   'removedFromFavorites': 'Removed from favorites',
   'removedFromCart': 'Removed from cart',
+  'ordersCount': '{count} orders',
   'savedItemsCount': '{count} saved items',
   'servicesTab': 'Services ({count})',
   'propertiesTab': 'Properties ({count})',

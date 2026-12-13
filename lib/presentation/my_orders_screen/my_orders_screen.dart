@@ -330,7 +330,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> with AuthGuard {
                   ),
                 ),
                 Text(
-                  l10n.t('savedItemsCount', args: {'count': '${_orders.length}'}),
+                  l10n.t('ordersCount', args: {'count': '${_orders.length}'}),
                   style: GoogleFonts.cairo(
                     fontSize: 12,
                     color: AppTheme.grayText,
