@@ -95,7 +95,7 @@ class OnboardingPanelWidget extends StatelessWidget {
                     height: 8,
                     decoration: BoxDecoration(
                       color: isActive
-                          ? AppTheme.primaryPink
+                          ? AppTheme.goldAccent
                           : AppTheme.borderMedium,
                       borderRadius: BorderRadius.circular(100),
                     ),
@@ -107,7 +107,7 @@ class OnboardingPanelWidget extends StatelessWidget {
                   ? ElevatedButton(
                       onPressed: onNext,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryPink,
+                        backgroundColor: AppTheme.goldAccent,
                         foregroundColor: Colors.white,
                         minimumSize: const Size(140, 48),
                         shape: RoundedRectangleBorder(
@@ -129,11 +129,11 @@ class OnboardingPanelWidget extends StatelessWidget {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          gradient: AppTheme.primaryGradient,
+                          gradient: AppTheme.goldGradient,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.primaryPink.withAlpha(89),
+                              color: AppTheme.goldAccent.withAlpha(89),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),

@@ -363,11 +363,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   width: 18.w,
                   height: 18.w,
                   decoration: BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
+                    gradient: AppTheme.goldGradient,
                     borderRadius: BorderRadius.circular(20.0),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryPink.withAlpha(77),
+                        color: AppTheme.goldAccent.withAlpha(77),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
                       ),
@@ -610,7 +610,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               style: GoogleFonts.cairo(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryPink,
+                                color: AppTheme.goldAccent,
                               ),
                             ),
                           ),
@@ -625,11 +625,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       height: 6.h,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: AppTheme.primaryGradient,
+                          gradient: AppTheme.goldGradient,
                           borderRadius: BorderRadius.circular(14.0),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.primaryPink.withAlpha(89),
+                              color: AppTheme.goldAccent.withAlpha(89),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -719,7 +719,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: AppTheme.primaryPink,
+                                  color: AppTheme.goldAccent,
                                 ),
                               )
                             : Row(
@@ -773,7 +773,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               l10n.signIn,
                               style: GoogleFonts.cairo(
                                 fontSize: 13.sp,
-                                color: AppTheme.primaryPink,
+                                color: AppTheme.goldAccent,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -896,7 +896,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12.0),
-        borderSide: const BorderSide(color: AppTheme.primaryPink, width: 2),
+        borderSide: const BorderSide(color: AppTheme.goldAccent, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12.0),
@@ -1035,7 +1035,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: const BorderSide(
-                          color: AppTheme.primaryPink,
+                          color: AppTheme.goldAccent,
                           width: 1.5,
                         ),
                       ),
@@ -1056,7 +1056,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                               style: GoogleFonts.cairo(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryPink,
+                                color: AppTheme.goldAccent,
                               ),
                             ),
                           ),
@@ -1079,12 +1079,12 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? AppTheme.primaryPink.withAlpha(30)
+                                          ? AppTheme.goldAccent.withAlpha(30)
                                           : Theme.of(context).cardColor,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
                                         color: selected
-                                            ? AppTheme.primaryPink
+                                            ? AppTheme.goldAccent
                                             : AppTheme.borderLight,
                                         width: selected ? 1.5 : 1,
                                       ),
@@ -1107,7 +1107,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                                           ),
                                         ),
                                         if (selected)
-                                          const Icon(Icons.check_rounded, color: AppTheme.primaryPink, size: 14),
+                                          const Icon(Icons.check_rounded, color: AppTheme.goldAccent, size: 14),
                                       ],
                                     ),
                                   ),
@@ -1140,7 +1140,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                               style: GoogleFonts.cairo(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryPink,
+                                color: AppTheme.goldAccent,
                               ),
                             ),
                           ),
@@ -1158,7 +1158,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                   decoration: BoxDecoration(
                                     color: selected
-                                        ? AppTheme.primaryPink.withAlpha(20)
+                                        ? AppTheme.goldAccent.withAlpha(20)
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -1188,7 +1188,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                                         const SizedBox(width: 8),
                                         const Icon(
                                           Icons.check_circle_rounded,
-                                          color: AppTheme.primaryPink,
+                                          color: AppTheme.goldAccent,
                                           size: 18,
                                         ),
                                       ],

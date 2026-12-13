@@ -186,6 +186,12 @@ class AppTheme {
   static const Color info = Color(0xFF5DADE2);
 
   // ── Gradients ──────────────────────────────────────────────────
+  static const LinearGradient goldGradient = LinearGradient(
+    begin: Alignment.centerRight,
+    end: Alignment.centerLeft,
+    colors: [Color(0xFF9C7A3C), Color(0xFFC8A96A), Color(0xFFD4AF6A)],
+  );
+
   static LinearGradient get splashGradient => _isDark
       ? const LinearGradient(
           begin: Alignment.topLeft,

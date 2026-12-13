@@ -207,8 +207,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             controller: _pageController,
             onPageChanged: (i) => setState(() => _currentPage = i),
             itemCount: _slides.length,
-            itemBuilder: (context, i) =>
-                OnboardingHeroWidget(slide: _slides[i]),
+            itemBuilder: (context, i) => Padding(
+              padding: const EdgeInsets.fromLTRB(20, 84, 20, 8),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: OnboardingHeroWidget(slide: _slides[i]),
+              ),
+            ),
           ),
         ),
         // Bottom panel — 38%

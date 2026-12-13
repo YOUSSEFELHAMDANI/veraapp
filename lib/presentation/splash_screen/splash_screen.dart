@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../core/app_localizations.dart';
 import '../../core/auth_session.dart';
 import '../../routes/app_routes.dart';
 import '../../services/vera_api_service.dart';
+import '../../theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -80,28 +82,69 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF1C1C1E),
-      body: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 850),
-        curve: Curves.easeOutCubic,
-        builder: (context, value, child) => Opacity(
-          opacity: value,
-          child: Transform.scale(scale: 1.03 - 0.03 * value, child: child),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFBEEF0), Color(0xFFFFF8F3), Color(0xFFF7EADB)],
+          ),
         ),
-        child: SizedBox.expand(
-          child: Image.asset(
-            'assets/images/Green_Modern_Food_Delivery_Order_Mobile_Design__1_-1785624074273.png',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => const ColoredBox(
-              color: Color(0xFF1C1C1E),
-              child: Center(
-                child: CircularProgressIndicator(color: Color(0xFFC8A96A)),
+        child: Center(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, child) => Opacity(
+              opacity: value,
+              child: Transform.translate(
+                offset: Offset(0, 14 * (1 - value)),
+                child: child,
               ),
             ),
-            semanticLabel:
-                AppLocalizations.of(context).t('splashBackgroundLabel'),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'VÉRA',
+                  style: GoogleFonts.cormorantGaramond(
+                    fontSize: 64,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 12,
+                    height: 1,
+                    color: AppTheme.goldAccent,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  width: 96,
+                  height: 1,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.transparent,
+                        AppTheme.goldAccent,
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  l10n.t('onbEverythingOnePlace'),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.cairo(
+                    fontSize: 14,
+                    color: AppTheme.grayText,
+                    height: 1.6,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

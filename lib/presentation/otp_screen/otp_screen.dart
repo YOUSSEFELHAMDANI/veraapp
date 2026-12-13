@@ -438,16 +438,16 @@ class _OtpScreenState extends State<OtpScreen> {
                   height: 18.w,
                   decoration: BoxDecoration(
                     gradient: isProvider
-                        ? const LinearGradient(
+                        ? LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [AppTheme.goldAccent, AppTheme.primaryPink],
+                            colors: [AppTheme.goldAccent, AppTheme.goldLight],
                           )
-                        : AppTheme.primaryGradient,
+                        : AppTheme.goldGradient,
                     borderRadius: BorderRadius.circular(20.0),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryPink.withAlpha(77),
+                        color: AppTheme.goldAccent.withAlpha(77),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
                       ),
@@ -566,7 +566,7 @@ class _OtpScreenState extends State<OtpScreen> {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.0),
                       borderSide: const BorderSide(
-                        color: AppTheme.primaryPink,
+                        color: AppTheme.goldAccent,
                         width: 2,
                       ),
                     ),
@@ -629,19 +629,19 @@ class _OtpScreenState extends State<OtpScreen> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: isProvider
-                        ? const LinearGradient(
+                        ? LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
                               AppTheme.goldAccent,
-                              AppTheme.primaryPink,
+                              AppTheme.goldAccent,
                             ],
                           )
-                        : AppTheme.primaryGradient,
+                        : AppTheme.goldGradient,
                     borderRadius: BorderRadius.circular(14.0),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryPink.withAlpha(89),
+                        color: AppTheme.goldAccent.withAlpha(89),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -688,7 +688,7 @@ class _OtpScreenState extends State<OtpScreen> {
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppTheme.primaryPink,
+                            color: AppTheme.goldAccent,
                           ),
                         )
                       : Text(
@@ -781,7 +781,7 @@ class _OtpScreenState extends State<OtpScreen> {
         color: AppTheme.surfaceLight,
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(
-          color: isNext ? AppTheme.primaryPink : AppTheme.borderLight,
+          color: isNext ? AppTheme.goldAccent : AppTheme.borderLight,
           width: isNext ? 2 : 1,
         ),
       ),

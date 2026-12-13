@@ -170,11 +170,11 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
           width: 14.w,
           height: 14.w,
           decoration: BoxDecoration(
-            gradient: AppTheme.primaryGradient,
+            gradient: AppTheme.goldGradient,
             borderRadius: BorderRadius.circular(16.0),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.primaryPink.withAlpha(77),
+                color: AppTheme.goldAccent.withAlpha(77),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
@@ -293,17 +293,17 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
         padding: EdgeInsets.symmetric(vertical: 1.8.h, horizontal: 3.w),
         decoration: BoxDecoration(
           color: selected
-              ? AppTheme.primaryPink.withAlpha(20)
+              ? AppTheme.goldAccent.withAlpha(20)
               : AppTheme.surfaceLight,
           borderRadius: BorderRadius.circular(14.0),
           border: Border.all(
-            color: selected ? AppTheme.primaryPink : AppTheme.borderLight,
+            color: selected ? AppTheme.goldAccent : AppTheme.borderLight,
             width: selected ? 2.0 : 1.0,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppTheme.primaryPink.withAlpha(38),
+                    color: AppTheme.goldAccent.withAlpha(38),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -351,7 +351,7 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
                 width: 5.w,
                 height: 5.w,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryPink,
+                  color: AppTheme.goldAccent,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.check, color: Colors.white, size: 10.sp),
@@ -399,14 +399,14 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
         padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.6.h),
         decoration: BoxDecoration(
           color: selected
-              ? AppTheme.primaryPink.withAlpha(20)
+              ? AppTheme.goldAccent.withAlpha(20)
               : active
               ? AppTheme.surfaceLight
               : AppTheme.ivoryLight,
           borderRadius: BorderRadius.circular(14.0),
           border: Border.all(
             color: selected
-                ? AppTheme.primaryPink
+                ? AppTheme.goldAccent
                 : active
                 ? AppTheme.borderLight
                 : AppTheme.borderLight.withAlpha(128),
@@ -415,7 +415,7 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppTheme.primaryPink.withAlpha(38),
+                    color: AppTheme.goldAccent.withAlpha(38),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -500,7 +500,7 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
                 width: 6.w,
                 height: 6.w,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryPink,
+                  color: AppTheme.goldAccent,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.check, color: Colors.white, size: 10.sp),
@@ -523,7 +523,7 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
   Widget _buildSectionLabel(String label, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 12.sp, color: AppTheme.primaryPinkDark),
+        Icon(icon, size: 12.sp, color: AppTheme.goldAccent),
         SizedBox(width: 1.5.w),
         Text(
           label,
@@ -550,13 +550,13 @@ class _LanguageCountryScreenState extends ConsumerState<LanguageCountryScreen>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          gradient: canContinue ? AppTheme.primaryGradient : null,
+          gradient: canContinue ? AppTheme.goldGradient : null,
           color: canContinue ? null : AppTheme.borderLight,
           borderRadius: BorderRadius.circular(14.0),
           boxShadow: canContinue
               ? [
                   BoxShadow(
-                    color: AppTheme.primaryPink.withAlpha(89),
+                    color: AppTheme.goldAccent.withAlpha(89),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
