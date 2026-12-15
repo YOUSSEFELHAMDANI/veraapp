@@ -40,24 +40,21 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   static final List<_OnboardingSlide> _slides = [
     _OnboardingSlide(
-      imageUrl:
-          'https://images.pexels.com/photos/5632402/pexels-photo-5632402.jpeg?auto=compress&cs=tinysrgb&w=800',
+      imageUrl: 'assets/images/onboarding_1.png',
       semanticLabel:
           'Young woman in elegant abaya browsing luxury fashion items on smartphone in Dubai mall',
       headlineKey: 'onbEverythingOnePlace',
       subheadlineKey: 'onbDiscoverFashionRealEstate',
     ),
     _OnboardingSlide(
-      imageUrl:
-          'https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=800',
+      imageUrl: 'assets/images/onboarding_2.png',
       semanticLabel:
           'Modern luxury apartment building exterior in Dubai with palm trees and blue sky',
       headlineKey: 'onbDreamProperty',
       subheadlineKey: 'onbBrowseVerifiedProperties',
     ),
     _OnboardingSlide(
-      imageUrl:
-          'https://images.pexels.com/photos/3985329/pexels-photo-3985329.jpeg?auto=compress&cs=tinysrgb&w=800',
+      imageUrl: 'assets/images/onboarding_3.png',
       semanticLabel:
           'Professional female beauty therapist performing facial treatment on client in modern clinic',
       headlineKey: 'onbBookPremiumServices',
