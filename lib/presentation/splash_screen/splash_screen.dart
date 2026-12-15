@@ -84,29 +84,31 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFFBEEF0), Color(0xFFFFF8F3), Color(0xFFF7EADB)],
-          ),
-        ),
-        child: Center(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, child) => Opacity(
-              opacity: value,
-              child: Transform.translate(
-                offset: Offset(0, 14 * (1 - value)),
-                child: child,
-              ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/splash_background.png',
+            fit: BoxFit.cover,
+            semanticLabel: l10n.t('splashBackgroundLabel'),
+            errorBuilder: (context, error, stackTrace) => const ColoredBox(
+              color: Color(0xFFFBEEF0),
             ),
-            child: Column(
+          ),
+          Align(
+            alignment: const Alignment(0, -0.45),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, child) => Opacity(
+                opacity: value,
+                child: Transform.translate(
+                  offset: Offset(0, 14 * (1 - value)),
+                  child: child,
+                ),
+              ),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
@@ -147,6 +149,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
         ),
+        ],
       ),
     );
   }
