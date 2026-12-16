@@ -188,6 +188,7 @@ class CategoryConfig {
 
   static final CategoryConfig realEstate = CategoryConfig(
     slug: 'real-estate',
+    heroAsset: 'assets/images/banner_realestate.png',
     title: 'realEstate',
     layout: CategoryLayout.stack,
     subStyle: SubSectionStyle.grid,
@@ -340,6 +341,7 @@ class CategoryConfig {
 
   static final CategoryConfig jobs = CategoryConfig(
     slug: 'jobs',
+    heroAsset: 'assets/images/banner_jobs.png',
     title: 'findJobs',
     layout: CategoryLayout.job,
     subStyle: SubSectionStyle.grid,
@@ -395,6 +397,7 @@ class CategoryConfig {
 
   static final CategoryConfig gym = CategoryConfig(
     slug: 'fitness',
+    heroAsset: 'assets/images/banner_gym.png',
     title: 'gym',
     layout: CategoryLayout.row,
     subStyle: SubSectionStyle.grid,
@@ -501,6 +504,7 @@ class CategoryConfig {
 
   static final CategoryConfig salons = CategoryConfig(
     slug: 'beauty-salons',
+    heroAsset: 'assets/images/banner_salons.png',
     title: 'salonsAndBeauty',
     layout: CategoryLayout.salon,
     subStyle: SubSectionStyle.grid,
