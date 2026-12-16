@@ -1130,6 +1130,19 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     final l10n = AppLocalizations.of(context);
     final heroImage = _cfg.heroAsset ??
         (_cards.isNotEmpty ? _cards.first[_cfg.heroImageKey] as String : '');
+    if (_cfg.heroAsset != null) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.w),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16.0),
+          child: SizedBox(
+            height: 14.h,
+            width: double.infinity,
+            child: Image.asset(_cfg.heroAsset!, fit: BoxFit.cover),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Container(
