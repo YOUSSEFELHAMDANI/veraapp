@@ -130,6 +130,7 @@ class CategoryConfig {
 
   static final CategoryConfig fashion = CategoryConfig(
     slug: 'fashion',
+    heroAsset: 'assets/images/banner_fashion.png',
     title: 'fashion',
     layout: CategoryLayout.grid,
     subStyle: SubSectionStyle.grid,
