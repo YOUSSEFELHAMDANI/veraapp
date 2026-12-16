@@ -117,7 +117,7 @@ class _HomeCategoryGridWidgetState extends State<HomeCategoryGridWidget> {
               crossAxisCount: crossAxisCount,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              mainAxisExtent: 104,
+              mainAxisExtent: 95,
             ),
             itemCount: _categories.length,
             itemBuilder: (context, i) =>
@@ -206,15 +206,20 @@ class _CategoryIconButtonState extends State<_CategoryIconButton>
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              l10n.t(widget.category.nameKey),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: GoogleFonts.cairo(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.charcoal,
-                height: 1.2,
+            SizedBox(
+              height: 29,
+              child: Center(
+                child: Text(
+                  l10n.t(widget.category.nameKey),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: GoogleFonts.cairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.charcoal,
+                    height: 1.2,
+                  ),
+                ),
               ),
             ),
           ],
