@@ -83,6 +83,8 @@ class CategoryConfig {
   /// Subcategory slugs that are transaction types (sale/rent), not physical
   /// categories. They are handled by [topTabs] and hidden from the grid.
   final Set<String> transactionSlugs;
+  /// Bundled banner image used instead of the API hero image when set.
+  final String? heroAsset;
 
   const CategoryConfig({
     required this.slug,
@@ -120,6 +122,7 @@ class CategoryConfig {
     this.resultsSeeAll = false,
     this.emptyIcon,
         this.emptySubtitle,
+    this.heroAsset,
         this.topTabs,
         this.slugIcons = const {},
         this.transactionSlugs = const {},
@@ -277,6 +280,7 @@ class CategoryConfig {
     heroSubtitle: _countSubtitle('servicesAvailable'),
     heroCta: 'bookNow',
     heroCtaRoute: AppRoutes.clinicsScreen,
+    heroAsset: 'assets/images/clinics_banner.png',
     seeAllRoute: AppRoutes.clinicsScreen,
     heroGradient: LinearGradient(
       begin: Alignment.topLeft,
@@ -1124,8 +1128,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   Widget _buildHeroGradient() {
     final l10n = AppLocalizations.of(context);
-    final heroImage =
-        _cards.isNotEmpty ? _cards.first[_cfg.heroImageKey] as String : '';
+    final heroImage = _cfg.heroAsset ??
+        (_cards.isNotEmpty ? _cards.first[_cfg.heroImageKey] as String : '');
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Container(
