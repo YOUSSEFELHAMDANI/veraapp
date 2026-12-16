@@ -622,6 +622,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   final Map<String, String> _groupSelection = {};
   List<_Sub> _subs = const [];
   List<Map<String, dynamic>> _cards = const [];
+  String _bannerImage = '';
   bool _loading = true;
   String? _error;
 
@@ -681,10 +682,22 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           }
         }
       }
+      var bannerImage = '';
+      try {
+        final banners = await VeraApiService.instance
+            .fetchBannersByType('category_banner');
+        for (final b in banners) {
+          if (b.category == _cfg.slug && b.imageUrl.isNotEmpty) {
+            bannerImage = b.imageUrl;
+            break;
+          }
+        }
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _cards = services.map((s) => s.toCardMap()).toList();
         _subs = subs;
+        _bannerImage = bannerImage;
         _loading = false;
       });
     } catch (_) {
@@ -1038,8 +1051,35 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   }
 
   Widget _buildHeroBanner() {
+    final imageOnly = _buildImageOnlyHero();
+    if (imageOnly != null) return imageOnly;
     if (_cfg.heroMode == HeroMode.dark) return _buildHeroDark();
     return _buildHeroGradient();
+  }
+
+  /// Full-width banner that shows only the image (admin-panel banner or the
+  /// bundled category image). No text, gradient or overlay covers it.
+  Widget? _buildImageOnlyHero() {
+    final src = _cfg.heroAsset ?? _bannerImage;
+    if (src.isEmpty) return null;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4.w),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16.0),
+        child: SizedBox(
+          height: 14.h,
+          width: double.infinity,
+          child: src.startsWith('assets/')
+              ? Image.asset(src, fit: BoxFit.cover)
+              : CustomImageWidget(
+                  imageUrl: src,
+                  width: double.infinity,
+                  height: 14.h,
+                  fit: BoxFit.cover,
+                ),
+        ),
+      ),
+    );
   }
 
   Widget _buildHeroDark() {
@@ -1128,21 +1168,8 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   Widget _buildHeroGradient() {
     final l10n = AppLocalizations.of(context);
-    final heroImage = _cfg.heroAsset ??
-        (_cards.isNotEmpty ? _cards.first[_cfg.heroImageKey] as String : '');
-    if (_cfg.heroAsset != null) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4.w),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16.0),
-          child: SizedBox(
-            height: 14.h,
-            width: double.infinity,
-            child: Image.asset(_cfg.heroAsset!, fit: BoxFit.cover),
-          ),
-        ),
-      );
-    }
+    final heroImage =
+        _cards.isNotEmpty ? _cards.first[_cfg.heroImageKey] as String : '';
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Container(

@@ -120,6 +120,7 @@ class VeraBanner {
   final String imageUrl;
   final String bgColorHex;
   final String targetRoute;
+  final String category;
 
   const VeraBanner({
     required this.id,
@@ -129,6 +130,7 @@ class VeraBanner {
     required this.imageUrl,
     required this.bgColorHex,
     required this.targetRoute,
+    this.category = '',
   });
 
   factory VeraBanner.fromJson(Map<String, dynamic> json) {
@@ -141,6 +143,7 @@ class VeraBanner {
       ctaText: json['cta_text'] ?? json['button_text'] ?? 'Explore',
       imageUrl: img,
       bgColorHex: json['bg_color'] ?? json['color'] ?? '#EFA9B8',
+      category: json['category']?.toString() ?? '',
       targetRoute:
           json['route'] ??
           json['link'] ??
