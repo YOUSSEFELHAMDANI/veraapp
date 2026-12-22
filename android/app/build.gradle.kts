@@ -53,6 +53,12 @@ android {
             isShrinkResources = false
         }
     }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
 }
 
 // Remove duplicate ic_launcher_foreground.png before AAPT processes resources.
