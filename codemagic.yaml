@@ -16,7 +16,7 @@ workflows:
 
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.veraapp.app
+        bundle_identifier: app.veraapp.com
 
     scripts:
       - name: Install Flutter dependencies
@@ -38,8 +38,8 @@ workflows:
       - name: Build IPA (release)
         script: |
           flutter build ipa --release \
-            --build-name=1.0.2 \
-            --build-number=3
+            --build-name=1.2.34 \
+            --build-number=40
 
     artifacts:
       - build/ios/ipa/*.ipa
